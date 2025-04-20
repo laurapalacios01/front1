@@ -24,6 +24,10 @@ type Preferencia = {
 
 export default function PreferenciasView() {
     const [data, setData] = useState<Preferencia[]>(preferenciasIniciales);
+    const handleEnviar = () => {
+      console.log('Preferencias ordenadas:', data.map((item) => item.label));
+    };
+  
 
     return (
       <SafeAreaView style={styles.container}>
@@ -53,6 +57,9 @@ export default function PreferenciasView() {
             </ScaleDecorator>
           )}
         />
+        <Pressable style={styles.boton} onPress={handleEnviar}>
+          <Text style={styles.botonTexto}>Crear cuenta</Text>
+        </Pressable>
       </SafeAreaView>
     );
   }
@@ -89,7 +96,7 @@ export default function PreferenciasView() {
       flexDirection: 'row',
       alignItems: 'center',
       padding: 16,
-      height: 60,
+      height: 50,
       position: 'relative',
       width: '100%'
 
@@ -114,6 +121,19 @@ export default function PreferenciasView() {
       fontWeight: '600',
       color: '#111',
       flexShrink: 1,
+    },
+    boton: {
+      backgroundColor: '#66ca95',
+      padding: 14,
+      borderRadius: 12,
+      alignItems: 'center',
+      marginTop: 10,
+      marginBottom: 20,
+    },
+    botonTexto: {
+      color: '#fff',
+      fontWeight: '600',
+      fontSize: 16,
     },
   });
   
