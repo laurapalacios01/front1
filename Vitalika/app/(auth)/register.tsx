@@ -228,7 +228,7 @@ export default function Register() {
           </Text>
 
         <Pressable style={styles.button} onPress={() => router.push('/preferences')}>
-          <Text style={styles.buttonText}>Crear cuenta</Text>
+          <Text style={styles.buttonText}>Continuar</Text>
         </Pressable>
         </View>
       </Animated.View>
