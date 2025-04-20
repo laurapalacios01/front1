@@ -26,13 +26,13 @@ export const stages = [
     activities: [
       {
         id: 1,
-        title: 'Meditación en la Naturaleza',
-        description: 'Conecta con la naturaleza a través de la meditación guiada en un espacio al aire libre',
+        title: 'Grounding y respiración',
+        description: 'Descalzo debes pisar el pasto con técnicas de respiración 4-7-8',
         icon: Leaf,
         category: 'nature',
         status: 'active',
-        position: positions[6], // Start from bottom
-        duration: 20,
+        position: positions[6],
+        duration: 5,
         difficulty: 'Muy fácil',
       },
       {
