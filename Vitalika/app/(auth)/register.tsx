@@ -3,143 +3,358 @@ import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
-import { ArrowLeft } from 'lucide-react-native';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 export default function Register() {
   const router = useRouter();
   const [dob, setDob] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [livingWith, setLivingWith] = useState('');
-  const [activity, setActivity] = useState('');
   const [activityFreq, setActivityFreq] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <Pressable style={styles.backButton} onPress={() => router.back()}>
         <ArrowLeft size={24} color="#4771b7" />
       </Pressable>
 
-      <Text style={styles.title}>Crear cuenta</Text>
-      <Text style={styles.subtitle}>Únete a la comunidad Vitalika</Text>
+      <Animated.View entering={FadeInDown.delay(200)} style={styles.content}>
+        <Text style={styles.title}>Crear cuenta</Text>
+        <Text style={styles.subtitle}>Únete a la comunidad Vitalika</Text>
 
-      <View style={styles.form}>
-        {/** Nombre */}
-        <TextInput style={styles.input} placeholder="Nombre completo" />
+        <View style={styles.form}>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Información Personal</Text>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Nombre completo</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Tu nombre"
+                placeholderTextColor="#999"
+                autoCapitalize="words"
+              />
+            </View>
 
-        {/** Fecha de nacimiento */}
-        <Pressable onPress={() => setShowDatePicker(true)} style={styles.input}>
-          <Text>{dob.toLocaleDateString()}</Text>
-        </Pressable>
-        {showDatePicker && (
-          <DateTimePicker
-            value={dob}
-            mode="date"
-            display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-            onChange={(_, selectedDate) => {
-              setShowDatePicker(false);
-              if (selectedDate) setDob(selectedDate);
-            }}
-          />
-        )}
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Fecha de nacimiento</Text>
+              <Pressable onPress={() => setShowDatePicker(true)}>
+                <View style={styles.input}>
+                  <Text style={styles.inputText}>{dob.toLocaleDateString()}</Text>
+                </View>
+              </Pressable>
+            </View>
 
-        {/** País y ciudad */}
-        <TextInput style={styles.input} placeholder="País y ciudad" />
+            {showDatePicker && (
+              <DateTimePicker
+                value={dob}
+                mode="date"
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={(_, selectedDate) => {
+                  setShowDatePicker(false);
+                  if (selectedDate) setDob(selectedDate);
+                }}
+              />
+            )}
+          </View>
 
-        {/** Correo */}
-        <TextInput style={styles.input} placeholder="Correo electrónico" keyboardType="email-address" autoCapitalize="none" />
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Cuenta</Text>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Correo electrónico</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="tu@email.com"
+                placeholderTextColor="#999"
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </View>
 
-        {/** Celular */}
-        <TextInput style={styles.input} placeholder="Celular" keyboardType="phone-pad" />
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Contraseña</Text>
+              <View style={styles.passwordContainer}>
+                <TextInput
+                  style={styles.passwordInput}
+                  placeholder="Crea una contraseña segura"
+                  placeholderTextColor="#999"
+                  secureTextEntry={!showPassword}
+                />
+                <Pressable
+                  style={styles.eyeIcon}
+                  onPress={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? (
+                    <EyeOff size={20} color="#666" />
+                  ) : (
+                    <Eye size={20} color="#666" />
+                  )}
+                </Pressable>
+              </View>
+            </View>
 
-        {/** Con quién vive (picker simple) */}
-        <View style={styles.pickerContainer}>
-          <Picker selectedValue={livingWith} onValueChange={setLivingWith}>
-            <Picker.Item label="¿Con quién vives?" value="" />
-            <Picker.Item label="Solo/a" value="solo" />
-            <Picker.Item label="Familia" value="familia" />
-            <Picker.Item label="Pareja" value="pareja" />
-            <Picker.Item label="Roommates" value="roommates" />
-          </Picker>
-        </View>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Confirmar contraseña</Text>
+              <View style={styles.passwordContainer}>
+                <TextInput
+                  style={styles.passwordInput}
+                  placeholder="Confirma tu contraseña"
+                  placeholderTextColor="#999"
+                  secureTextEntry={!showConfirmPassword}
+                />
+                <Pressable
+                  style={styles.eyeIcon}
+                  onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff size={20} color="#666" />
+                  ) : (
+                    <Eye size={20} color="#666" />
+                  )}
+                </Pressable>
+              </View>
+            </View>
+          </View>
 
-        {/** Enfermedades */}
-        <TextInput style={styles.input} placeholder="Enfermedades (separadas por coma)" multiline />
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Información de Contacto</Text>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>País y ciudad</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Ej: Colombia, Bogotá"
+                placeholderTextColor="#999"
+              />
+            </View>
 
-        {/** Medicamentos */}
-        <TextInput style={styles.input} placeholder="Medicamentos que tomas" multiline />
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Celular</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Tu número de celular"
+                placeholderTextColor="#999"
+                keyboardType="phone-pad"
+              />
+            </View>
+          </View>
 
-        {/** Dolencias, molestias o lesiones */}
-        <TextInput style={styles.input} placeholder="Dolencias o molestias" multiline />
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Información Adicional</Text>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>¿Con quién vives?</Text>
+              <View style={styles.pickerContainer}>
+                <Picker
+                  selectedValue={livingWith}
+                  onValueChange={setLivingWith}
+                  style={styles.picker}
+                >
+                  <Picker.Item label="Selecciona una opción" value="" />
+                  <Picker.Item label="Solo/a" value="solo" />
+                  <Picker.Item label="Familia" value="familia" />
+                  <Picker.Item label="Pareja" value="pareja" />
+                  <Picker.Item label="Roommates" value="roommates" />
+                </Picker>
+              </View>
+            </View>
 
-        {/** Actividad física que practica */}
-        <TextInput style={styles.input} placeholder="¿Qué actividad física practicas?" />
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Enfermedades</Text>
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                placeholder="Lista tus enfermedades (separadas por coma)"
+                placeholderTextColor="#999"
+                multiline
+                numberOfLines={3}
+              />
+            </View>
 
-        {/** Frecuencia actividad física */}
-        <View style={styles.pickerContainer}>
-          <Picker selectedValue={activityFreq} onValueChange={setActivityFreq}>
-            <Picker.Item label="Frecuencia de actividad física" value="" />
-            <Picker.Item label="Diario" value="diario" />
-            <Picker.Item label="3-4 veces por semana" value="3-4" />
-            <Picker.Item label="1-2 veces por semana" value="1-2" />
-            <Picker.Item label="Ocasionalmente" value="ocasional" />
-            <Picker.Item label="Nunca" value="nunca" />
-          </Picker>
-        </View>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Medicamentos</Text>
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                placeholder="Lista los medicamentos que tomas"
+                placeholderTextColor="#999"
+                multiline
+                numberOfLines={3}
+              />
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Dolencias o molestias</Text>
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                placeholder="Describe tus dolencias o molestias"
+                placeholderTextColor="#999"
+                multiline
+                numberOfLines={3}
+              />
+            </View>
+          </View>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Actividad Física</Text>
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>¿Qué actividad física practicas?</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Ej: Yoga, Running, Gimnasio"
+                placeholderTextColor="#999"
+              />
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Frecuencia de actividad</Text>
+              <View style={styles.pickerContainer}>
+                <Picker
+                  selectedValue={activityFreq}
+                  onValueChange={setActivityFreq}
+                  style={styles.picker}
+                >
+                  <Picker.Item label="Selecciona una frecuencia" value="" />
+                  <Picker.Item label="Diario" value="diario" />
+                  <Picker.Item label="3-4 veces por semana" value="3-4" />
+                  <Picker.Item label="1-2 veces por semana" value="1-2" />
+                  <Picker.Item label="Ocasionalmente" value="ocasional" />
+                  <Picker.Item label="Nunca" value="nunca" />
+                </Picker>
+              </View>
+            </View>
+          </View>
+
+          <Text style={styles.terms}>
+            Al registrarte, aceptas nuestros{' '}
+            <Text style={styles.termsLink}>Términos y Condiciones</Text>
+          </Text>
 
         <Pressable style={styles.button} onPress={() => router.push('/preferences')}>
           <Text style={styles.buttonText}>Crear cuenta</Text>
         </Pressable>
-      </View>
+        </View>
+      </Animated.View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+    backgroundColor: '#ffffff',
+  },
+  content: {
     padding: 24,
     paddingTop: 80,
-    backgroundColor: '#fff',
   },
   backButton: {
     position: 'absolute',
     top: 48,
     left: 24,
+    zIndex: 10,
   },
   title: {
     fontSize: 32,
-    fontWeight: 'bold',
+    fontFamily: 'Poppins-Bold',
     color: '#d46294',
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: '#666',
-    marginBottom: 24,
+    fontFamily: 'Poppins-Regular',
+    color: '#666666',
+    marginBottom: 32,
   },
   form: {
+    gap: 32,
+  },
+  section: {
     gap: 16,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontFamily: 'Poppins-SemiBold',
+    color: '#4771b7',
+    marginBottom: 8,
+  },
+  inputContainer: {
+    gap: 8,
+  },
+  label: {
+    fontSize: 14,
+    fontFamily: 'Poppins-SemiBold',
+    color: '#666666',
   },
   input: {
     backgroundColor: '#f5f5f5',
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
+    fontFamily: 'Poppins-Regular',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  inputText: {
+    fontSize: 16,
+    fontFamily: 'Poppins-Regular',
+    color: '#333333',
+  },
+  textArea: {
+    minHeight: 100,
+    textAlignVertical: 'top',
+  },
+  passwordContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f5f5f5',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  passwordInput: {
+    flex: 1,
+    padding: 16,
+    fontSize: 16,
+    fontFamily: 'Poppins-Regular',
+  },
+  eyeIcon: {
+    padding: 16,
   },
   pickerContainer: {
     backgroundColor: '#f5f5f5',
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
     overflow: 'hidden',
+  },
+  picker: {
+    height: 50,
+  },
+  terms: {
+    fontSize: 14,
+    fontFamily: 'Poppins-Regular',
+    color: '#666666',
+    textAlign: 'center',
+    marginTop: 16,
+  },
+  termsLink: {
+    color: '#4771b7',
+    fontFamily: 'Poppins-SemiBold',
   },
   button: {
     backgroundColor: '#66ca95',
     padding: 16,
     borderRadius: 16,
     alignItems: 'center',
-    marginTop: 20,
+    marginTop: 24,
+    marginBottom: 32,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
   },
   buttonText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: '#ffffff',
+    fontFamily: 'Poppins-SemiBold',
     fontSize: 16,
   },
 });

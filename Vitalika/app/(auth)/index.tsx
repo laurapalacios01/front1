@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 18,
     fontFamily: 'Poppins-Regular',
-    color: '#66ca95',
+    color: '#d46294',
     textAlign: 'center',
     marginBottom: 32,
   },
