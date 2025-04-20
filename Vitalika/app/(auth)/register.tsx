@@ -192,7 +192,6 @@ export default function Register() {
               />
             </View>
           </View>
-
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Actividad Física</Text>
             <View style={styles.inputContainer}>
@@ -228,12 +227,9 @@ export default function Register() {
             <Text style={styles.termsLink}>Términos y Condiciones</Text>
           </Text>
 
-          <Pressable
-            style={styles.button}
-            onPress={() => router.replace('/(tabs)')}
-          >
-            <Text style={styles.buttonText}>Crear cuenta</Text>
-          </Pressable>
+        <Pressable style={styles.button} onPress={() => router.push('/preferences')}>
+          <Text style={styles.buttonText}>Crear cuenta</Text>
+        </Pressable>
         </View>
       </Animated.View>
     </ScrollView>

@@ -2,6 +2,8 @@ import { View, Text, Pressable, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import logo from '../../assets/images/logo.png'; 
+import PreferenciasView from '../(auth)/preferences';
 
 export default function AuthHome() {
   const router = useRouter();
@@ -15,7 +17,7 @@ export default function AuthHome() {
       
       <Animated.View entering={FadeInDown.delay(200)} style={styles.logoContainer}>
         <Image 
-          source={{ uri: 'https://images.unsplash.com/photo-1579126038374-6064e9370f0f?w=800&auto=format&fit=crop&q=80' }}
+          source={logo}
           style={styles.logo}
         />
       </Animated.View>
