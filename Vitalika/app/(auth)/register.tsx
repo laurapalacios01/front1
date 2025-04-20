@@ -86,7 +86,7 @@ export default function Register() {
           </Picker>
         </View>
 
-        <Pressable style={styles.button} onPress={() => router.replace('/(tabs)')}>
+        <Pressable style={styles.button} onPress={() => router.push('/preferences')}>
           <Text style={styles.buttonText}>Crear cuenta</Text>
         </Pressable>
       </View>
