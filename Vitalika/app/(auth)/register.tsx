@@ -7,7 +7,9 @@ import { ArrowLeft, Eye, EyeOff } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 export default function Register() {
+
   const router = useRouter();
+
   const [dob, setDob] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [livingWith, setLivingWith] = useState('');
@@ -26,6 +28,46 @@ export default function Register() {
   const [physicalPain, setPhysicalPain] = useState('');
   const [physicalActivity, setPhysicalActivity] = useState('');
 
+  const handleRegister = async () => {
+    const [country, city] = countryCity.split(',').map(s => s.trim());
+
+    try {
+      const response = await fetch('http://localhost:8000/api/v1/users/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          birthdate: dob.toISOString().split('T')[0],
+          email,
+          phone,
+          country,
+          city,
+          lives_with: livingWith,
+          app_usage_freq: activityFreq,
+          password,
+          medications,
+          physical_activity: physicalActivity,
+          activity_freq: activityFreq,
+          disease,
+          physical_pain: physicalPain,
+        }),
+      });
+
+      const data = await response.json();
+      console.log('Respuesta:', data);
+
+      if (response.ok) {
+        router.push('/preferences');
+      } else {
+        alert('Error: ' + (data.message || 'Ocurrió un problema al registrar.'));
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('No se pudo conectar al servidor.');
+    }
+  };
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
