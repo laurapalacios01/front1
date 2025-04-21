@@ -15,6 +15,18 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [countryCity, setCountryCity] = useState('');
+  const [phone, setPhone] = useState('');
+  const [disease, setDisease] = useState('');
+  const [medications, setMedications] = useState('');
+  const [physicalPain, setPhysicalPain] = useState('');
+  const [physicalActivity, setPhysicalActivity] = useState('');
+
+
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <Pressable style={styles.backButton} onPress={() => router.back()}>
@@ -35,6 +47,8 @@ export default function Register() {
                 placeholder="Tu nombre"
                 placeholderTextColor="#999"
                 autoCapitalize="words"
+                value={name}
+                onChangeText={setName}
               />
             </View>
 
@@ -70,6 +84,8 @@ export default function Register() {
                 placeholderTextColor="#999"
                 keyboardType="email-address"
                 autoCapitalize="none"
+                value={email}
+                onChangeText={setEmail}
               />
             </View>
 
@@ -81,6 +97,8 @@ export default function Register() {
                   placeholder="Crea una contraseña segura"
                   placeholderTextColor="#999"
                   secureTextEntry={!showPassword}
+                  value={password}
+                  onChangeText={setPassword}
                 />
                 <Pressable
                   style={styles.eyeIcon}
@@ -103,6 +121,8 @@ export default function Register() {
                   placeholder="Confirma tu contraseña"
                   placeholderTextColor="#999"
                   secureTextEntry={!showConfirmPassword}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
                 />
                 <Pressable
                   style={styles.eyeIcon}
@@ -126,6 +146,8 @@ export default function Register() {
                 style={styles.input}
                 placeholder="Ej: Colombia, Bogotá"
                 placeholderTextColor="#999"
+                value={countryCity}
+                onChangeText={setCountryCity}
               />
             </View>
 
@@ -136,6 +158,8 @@ export default function Register() {
                 placeholder="Tu número de celular"
                 placeholderTextColor="#999"
                 keyboardType="phone-pad"
+                value={phone}
+                onChangeText={setPhone}
               />
             </View>
           </View>
@@ -167,6 +191,8 @@ export default function Register() {
                 placeholderTextColor="#999"
                 multiline
                 numberOfLines={3}
+                value={disease}
+                onChangeText={setDisease}
               />
             </View>
 
@@ -178,6 +204,8 @@ export default function Register() {
                 placeholderTextColor="#999"
                 multiline
                 numberOfLines={3}
+                value={medications}
+                onChangeText={setMedications}
               />
             </View>
 
@@ -189,6 +217,8 @@ export default function Register() {
                 placeholderTextColor="#999"
                 multiline
                 numberOfLines={3}
+                value={physicalPain}
+                onChangeText={setPhysicalPain}
               />
             </View>
           </View>
@@ -200,6 +230,8 @@ export default function Register() {
                 style={styles.input}
                 placeholder="Ej: Yoga, Running, Gimnasio"
                 placeholderTextColor="#999"
+                value={physicalActivity}
+                onChangeText={setPhysicalActivity}
               />
             </View>
 
