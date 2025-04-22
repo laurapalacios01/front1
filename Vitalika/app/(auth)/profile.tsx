@@ -5,6 +5,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { ArrowLeft } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Modal } from 'react-native';
+import { useEffect } from 'react';
 
 
 export default function EditProfile() {
@@ -12,10 +13,117 @@ export default function EditProfile() {
     const [dob, setDob] = useState(new Date('1950-01-01'));
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [showPasswordModal, setShowPasswordModal] = useState(false);
+    const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
     const [oldPassword, setOldPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmNewPassword, setConfirmNewPassword] = useState('');
+    const [countryCity, setCountryCity] = useState('');
 
+    const token = localStorage.getItem('token');
+
+    useEffect(() => {
+        const fetchUserData = async () => {
+      
+          try {
+            const response = await fetch('http://3.138.101.234:8000/api/v1/users/me', {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            });
+      
+            const data = await response.json();
+            console.log('Usuario:', data);
+      
+            if (response.ok) {
+              setName(data.name || '');
+              setEmail(data.email || '');
+              setCountryCity(`${data.country}, ${data.city}`);
+            } else {
+              alert('Error al obtener los datos del usuario');
+            }
+          } catch (error) {
+            console.error('Error al obtener perfil:', error);
+            alert('No se pudo conectar al servidor');
+          }
+        };
+      
+        fetchUserData();
+      }, []);
+
+    const handleSaveProfile = async () => {
+        const [country, city] = countryCity.split(',').map(s => s.trim());
+      
+        try {
+          const response = await fetch('http://localhost:8000/api/v1/users/me', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              name,
+              email,
+              country,
+              city,
+            }),
+          });
+      
+          const data = await response.json();
+      
+          if (response.ok) {
+            alert('Perfil actualizado correctamente');
+          } else {
+            alert(data.detail || 'Error al actualizar perfil');
+          }
+        } catch (error) {
+          console.error(error);
+          alert('No se pudo conectar al servidor');
+        }
+    };
+
+    const handleChangePassword = async () => {
+        if (!oldPassword || !newPassword || !confirmNewPassword) {
+          alert('Por favor completa todos los campos');
+          return;
+        }
+      
+        if (newPassword !== confirmNewPassword) {
+          alert('Las nuevas contraseñas no coinciden');
+          return;
+        }
+      
+        const token = localStorage.getItem('token');
+      
+        try {
+          const response = await fetch('http://localhost:8000/api/v1/users/me/password', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              current_password: oldPassword,
+              new_password: newPassword,
+            }),
+          });
+      
+          const data = await response.json();
+      
+          if (response.ok) {
+            alert('Contraseña actualizada correctamente');
+            setShowPasswordModal(false);
+            setOldPassword('');
+            setNewPassword('');
+            setConfirmNewPassword('');
+          } else {
+            alert(data.detail || 'Error al cambiar la contraseña');
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          alert('No se pudo conectar al servidor');
+        }
+    };
 
     return (
         <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -37,30 +145,10 @@ export default function EditProfile() {
                     style={styles.input}
                     placeholder="Tu nombre"
                     placeholderTextColor="#999"
-                    defaultValue="María Pérez"
+                    value={name}
+                    onChangeText={setName}
                 />
                 </View>
-
-                <View style={styles.inputContainer}>
-                <Text style={styles.label}>Fecha de nacimiento</Text>
-                <Pressable onPress={() => setShowDatePicker(true)}>
-                    <View style={styles.input}>
-                    <Text style={styles.inputText}>{dob.toLocaleDateString()}</Text>
-                    </View>
-                </Pressable>
-                </View>
-
-                {showDatePicker && (
-                <DateTimePicker
-                    value={dob}
-                    mode="date"
-                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                    onChange={(_, selectedDate) => {
-                    setShowDatePicker(false);
-                    if (selectedDate) setDob(selectedDate);
-                    }}
-                />
-                )}
                 
                 <Text style={styles.sectionTitle}>Cuenta</Text>
 
@@ -71,8 +159,8 @@ export default function EditProfile() {
                     placeholder="Correo"
                     placeholderTextColor="#999"
                     keyboardType="email-address"
-                    defaultValue="maria@ejemplo.com"
-                    autoCapitalize="none"
+                    value={email}
+                    onChangeText={setEmail}
                 />
                 </View>
 
@@ -86,7 +174,8 @@ export default function EditProfile() {
                     style={styles.input}
                     placeholder="Ej: Chile, Santiago"
                     placeholderTextColor="#999"
-                    defaultValue="Chile, Santiago"
+                    value={countryCity}
+                    onChangeText={setCountryCity}
                 />
                 </View>
             </View>
@@ -95,9 +184,10 @@ export default function EditProfile() {
                 <Text style={styles.linkText}>Cambiar contraseña</Text>
             </Pressable>
 
-            <Pressable style={styles.button} onPress={() => alert('Perfil actualizado')}>
+            <Pressable style={styles.button} onPress={handleSaveProfile}>
                 <Text style={styles.buttonText}>Guardar cambios</Text>
             </Pressable>
+
             </View>
         </Animated.View>
         <Modal
@@ -143,14 +233,12 @@ export default function EditProfile() {
                     <Text style={styles.buttonText}>Cancelar</Text>
                     </Pressable>
                     <Pressable
-                    style={styles.button}
-                    onPress={() => {
-                        alert('Contraseña actualizada');
-                        setShowPasswordModal(false);
-                    }}
-                    >
-                    <Text style={styles.buttonText}>Guardar</Text>
+                        style={styles.button}
+                        onPress={handleChangePassword}
+                        >
+                        <Text style={styles.buttonText}>Guardar</Text>
                     </Pressable>
+
                 </View>
                 </View>
             </View>

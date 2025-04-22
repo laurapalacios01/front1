@@ -32,7 +32,7 @@ export default function Register() {
     const [country, city] = countryCity.split(',').map(s => s.trim());
 
     try {
-      const response = await fetch('http://localhost:8000/api/v1/users/signup', {
+      const response = await fetch('http://3.138.101.234:8000/api/v1/users/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -61,7 +61,7 @@ export default function Register() {
       if (response.ok) {
         router.push('/preferences');
       } else {
-        alert('Error: ' + (data.message || 'Ocurrió un problema al registrar.'));
+        alert('Error: ' + (data || 'Ocurrió un problema al registrar.'));
       }
     } catch (error) {
       console.error('Error:', error);
@@ -301,9 +301,10 @@ export default function Register() {
             <Text style={styles.termsLink}>Términos y Condiciones</Text>
           </Text>
 
-        <Pressable style={styles.button} onPress={() => router.push('/preferences')}>
-          <Text style={styles.buttonText}>Continuar</Text>
-        </Pressable>
+          <Pressable style={styles.button} onPress={handleRegister}>
+            <Text style={styles.buttonText}>Continuar</Text>
+          </Pressable>
+
         </View>
       </Animated.View>
     </ScrollView>
