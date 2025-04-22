@@ -2,9 +2,42 @@ import { View, Text, Pressable, StyleSheet, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useState } from 'react';
 
 export default function Login() {
   const router = useRouter();
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleLogin = async () => {
+    try {
+      const response = await fetch('http://3.138.101.234:8000/api/v1/login/access-token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          username: email,
+          password: password,
+        }).toString(),
+      });
+  
+      const data = await response.json();
+      console.log('Login response:', data);
+  
+      if (response.ok && data.access_token) {
+        localStorage.setItem('token', data.access_token);
+        router.replace('/(tabs)');
+      } else {
+        alert('Correo o contraseña incorrectos');
+      }
+    } catch (error) {
+      console.error('Login error:', error);
+      alert('Error al conectar con el servidor');
+    }
+  };
+  
 
   return (
     <View style={styles.container}>
@@ -24,6 +57,8 @@ export default function Login() {
               placeholder="tu@email.com"
               keyboardType="email-address"
               autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
             />
           </View>
 
@@ -33,6 +68,8 @@ export default function Login() {
               style={styles.input}
               placeholder="Tu contraseña"
               secureTextEntry
+              value={password}
+              onChangeText={setPassword}
             />
           </View>
 
@@ -42,7 +79,7 @@ export default function Login() {
 
           <Pressable 
             style={styles.button} 
-            onPress={() => router.replace('/(tabs)')}
+            onPress={handleLogin}
           >
             <Text style={styles.buttonText}>Iniciar sesión</Text>
           </Pressable>
