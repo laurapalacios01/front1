@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Award, Calendar, User} from 'lucide-react-native';
+import { Award, Calendar, User, ShoppingBag } from 'lucide-react-native';
 
 export default function TabLayout() {
   return (
@@ -30,8 +30,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name="challenges"
         options={{
-          title: 'Retos',
+          title: 'Desafíos',
           tabBarIcon: ({ color, size }) => <Calendar size={size} color={color} />
+        }}
+      />
+      <Tabs.Screen
+        name="store"
+        options={{
+          title: 'Tienda',
+          tabBarIcon: ({ color, size }) => <ShoppingBag size={size} color={color} />
         }}
       />
       <Tabs.Screen

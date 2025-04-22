@@ -1,46 +1,27 @@
-import { View, Text, StyleSheet, Pressable, Modal } from 'react-native';
+import { View, Text, StyleSheet, Modal, Pressable } from 'react-native';
 import { X } from 'lucide-react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useState, useEffect } from 'react';
 
-export function InstructionsModal() {
-  const [visible, setVisible] = useState(false);
+interface InstructionsModalProps {
+  visible: boolean;
+  onClose: () => void;
+  isFirstTime?: boolean;
+}
 
-  useEffect(() => {
-    checkFirstTime();
-  }, []);
-
-  const checkFirstTime = async () => {
-    try {
-      const hasSeenInstructions = await AsyncStorage.getItem('hasSeenInstructions');
-      if (!hasSeenInstructions) {
-        setVisible(true);
-      }
-    } catch (error) {
-      console.error('Error checking first time status:', error);
-    }
-  };
-
-  const handleClose = async () => {
-    try {
-      await AsyncStorage.setItem('hasSeenInstructions', 'true');
-      setVisible(false);
-    } catch (error) {
-      console.error('Error saving first time status:', error);
-    }
-  };
-
-  if (!visible) return null;
-
+function InstructionsModal({ visible, onClose, isFirstTime = false }: InstructionsModalProps) {
   return (
     <Modal
       transparent
       visible={visible}
       animationType="fade"
+      onRequestClose={onClose}
     >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <Pressable style={styles.closeButton} onPress={handleClose}>
+      <Pressable style={styles.modalOverlay} onPress={onClose}>
+        <Pressable style={styles.modalContent} onPress={e => e.stopPropagation()}>
+          <Pressable 
+            style={styles.closeButton} 
+            onPress={onClose}
+            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+          >
             <X size={24} color="#666666" />
           </Pressable>
           
@@ -48,17 +29,17 @@ export function InstructionsModal() {
           
           <View style={styles.instructionContainer}>
             <Text style={styles.instructionTitle}>Cómo Jugar:</Text>
-            <Text style={styles.instruction}>1. Comienza desde arriba y avanza hacia abajo</Text>
+            <Text style={styles.instruction}>1. Comienza desde abajo y avanza hacia arriba</Text>
             <Text style={styles.instruction}>2. Completa actividades para desbloquear nuevos niveles</Text>
             <Text style={styles.instruction}>3. Mantén tu racha diaria para ganar más vits</Text>
-            <Text style={styles.instruction}>4. Desbloquea las etapas para in completando tu viaje</Text>
+            <Text style={styles.instruction}>4. Desbloquea todas las etapas para completar tu viaje</Text>
           </View>
 
-          <Pressable style={styles.button} onPress={handleClose}>
+          <Pressable style={styles.button} onPress={onClose}>
             <Text style={styles.buttonText}>¡Entendido!</Text>
           </Pressable>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }
@@ -88,6 +69,7 @@ const styles = StyleSheet.create({
     right: 16,
     top: 16,
     padding: 8,
+    zIndex: 1,
   },
   title: {
     fontSize: 24,
@@ -124,3 +106,5 @@ const styles = StyleSheet.create({
     color: '#ffffff',
   },
 });
+
+export { InstructionsModal };

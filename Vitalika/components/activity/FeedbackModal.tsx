@@ -15,7 +15,7 @@ const feedbackOptions = [
   },
   {
     id: 3,
-    text: 'No puedo hacerlo, es muy difícil',
+    text: 'Lo hice, pero me pareció muy difícil',
     rating: 1,
   },
 ];

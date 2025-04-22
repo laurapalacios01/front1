@@ -1,39 +1,37 @@
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Flame, Trophy, Calendar, Star} from 'lucide-react-native';
+import { useState } from 'react';
+import { Flame, CircleDollarSign, Droplets, Coffee } from 'lucide-react-native';
+import { useVits } from '@/hooks/useVits';
 
 const challenges = [
   {
     id: 1,
-    title: '7 Días de Meditación',
-    description: 'Medita durante 10 minutos cada día por una semana',
-    duration: 7,
+    title: 'Water Streak',
+    description: 'Bebe 4 vasos de agua al día durante 5 días',
+    duration: 5,
     reward: 500,
-    progress: 3,
+    progress: 2,
     type: 'streak',
+    icon: Droplets,
+    color: '#4771b7',
   },
   {
     id: 2,
-    title: '30 Días de Gratitud',
-    description: 'Escribe 3 cosas por las que estás agradecido cada día',
-    duration: 30,
-    reward: 2000,
-    progress: 12,
-    type: 'streak',
-  },
-  {
-    id: 3,
-    title: 'Maestro del Bosque',
-    description: 'Completa 5 actividades de conexión con la naturaleza',
-    duration: 5,
+    title: 'Breakfast Streak',
+    description: 'Desayuna saludable durante 3 días',
+    duration: 3,
     reward: 300,
-    progress: 2,
-    type: 'achievement',
+    progress: 1,
+    type: 'streak',
+    icon: Coffee,
+    color: '#d46294',
   },
 ];
 
 export default function ChallengesScreen() {
+  const { vits } = useVits();
 
   return (
     <ScrollView style={styles.container}>
@@ -42,11 +40,46 @@ export default function ChallengesScreen() {
         style={StyleSheet.absoluteFill}
       />
 
+      <View style={styles.vitsContainer}>
+        <View style={styles.vitsCounter}>
+          <CircleDollarSign size={24} color="#d46294" />
+          <Text style={styles.vitsText}>{vits}</Text>
+        </View>
+      </View>
+
       <View style={styles.header}>
-        <Text style={styles.title}>Desafíos Activos</Text>
+        <Text style={styles.title}>Retos Activos</Text>
         <Text style={styles.subtitle}>
-          Completa desafíos diarios para ganar más Vits
+          Completa retos diarios para ganar más vits
         </Text>
+      </View>
+
+      <View style={styles.streakContainer}>
+        <View style={styles.streakHeader}>
+          <Flame size={24} color="#ff9500" />
+          <Text style={styles.streakTitle}>¡Mantén tu racha!</Text>
+        </View>
+        <View style={styles.streakInfo}>
+          <Text style={styles.streakDays}>7</Text>
+          <Text style={styles.streakLabel}>días</Text>
+        </View>
+        <View style={styles.streakProgress}>
+          <View style={styles.streakDots}>
+            {[...Array(7)].map((_, index) => (
+              <View
+                key={index}
+                style={[
+                  styles.streakDot,
+                  index < 5 && styles.streakDotCompleted,
+                  index === 4 && styles.streakDotCurrent,
+                ]}
+              />
+            ))}
+          </View>
+          <Text style={styles.streakMessage}>
+            ¡2 días más para un nuevo récord!
+          </Text>
+        </View>
       </View>
 
       <View style={styles.challengesList}>
@@ -57,13 +90,9 @@ export default function ChallengesScreen() {
             style={styles.challengeCard}
           >
             <View style={styles.challengeHeader}>
-              {challenge.type === 'streak' ? (
-                <Flame size={24} color="#d46294" />
-              ) : (
-                <Trophy size={24} color="#4771b7" />
-              )}
-              <Text style={styles.challengeType}>
-                {challenge.type === 'streak' ? 'Racha' : 'Logro'}
+              <challenge.icon size={24} color={challenge.color} />
+              <Text style={[styles.challengeType, { color: challenge.color }]}>
+                Racha
               </Text>
             </View>
 
@@ -74,15 +103,15 @@ export default function ChallengesScreen() {
 
             <View style={styles.challengeMetadata}>
               <View style={styles.metadataItem}>
-                <Calendar size={16} color="#666666" />
+                <Flame size={16} color="#ff9500" />
                 <Text style={styles.metadataText}>
                   {challenge.progress}/{challenge.duration} días
                 </Text>
               </View>
               <View style={styles.metadataItem}>
-                <Star size={16} color="#ffd700" />
+                <CircleDollarSign size={16} color="#d46294" />
                 <Text style={styles.rewardText}>
-                  {challenge.reward} Vits
+                  {challenge.reward} vits
                 </Text>
               </View>
             </View>
@@ -93,8 +122,7 @@ export default function ChallengesScreen() {
                   styles.progressBar,
                   {
                     width: `${(challenge.progress / challenge.duration) * 100}%`,
-                    backgroundColor:
-                      challenge.type === 'streak' ? '#d46294' : '#4771b7',
+                    backgroundColor: challenge.color,
                   },
                 ]}
               />
@@ -103,10 +131,7 @@ export default function ChallengesScreen() {
             <Pressable
               style={[
                 styles.actionButton,
-                {
-                  backgroundColor:
-                    challenge.type === 'streak' ? '#d46294' : '#4771b7',
-                },
+                { backgroundColor: challenge.color },
               ]}
             >
               <Text style={styles.actionButtonText}>Ver Detalles</Text>
@@ -123,9 +148,36 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#ffffff',
   },
+  vitsContainer: {
+    position: 'absolute',
+    top: 60,
+    right: 24,
+    zIndex: 10,
+  },
+  vitsCounter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#d46294',
+    gap: 8,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+  },
+  vitsText: {
+    fontSize: 18,
+    fontFamily: 'Poppins-Bold',
+    color: '#d46294',
+  },
   header: {
     padding: 24,
-    paddingTop: 90,
+    paddingTop: 120,
   },
   title: {
     fontSize: 32,
@@ -136,6 +188,69 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     fontFamily: 'Poppins-Regular',
+    color: '#666666',
+  },
+  streakContainer: {
+    margin: 24,
+    padding: 20,
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+  },
+  streakHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 16,
+  },
+  streakTitle: {
+    fontSize: 18,
+    fontFamily: 'Poppins-Bold',
+    color: '#ff9500',
+  },
+  streakInfo: {
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  streakDays: {
+    fontSize: 48,
+    fontFamily: 'Poppins-Bold',
+    color: '#ff9500',
+  },
+  streakLabel: {
+    fontSize: 16,
+    fontFamily: 'Poppins-Regular',
+    color: '#666666',
+  },
+  streakProgress: {
+    alignItems: 'center',
+  },
+  streakDots: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
+  streakDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: '#e0e0e0',
+  },
+  streakDotCompleted: {
+    backgroundColor: '#ff9500',
+  },
+  streakDotCurrent: {
+    borderWidth: 2,
+    borderColor: '#ff9500',
+    backgroundColor: '#ffffff',
+  },
+  streakMessage: {
+    fontSize: 14,
+    fontFamily: 'Poppins-SemiBold',
     color: '#666666',
   },
   challengesList: {
@@ -161,7 +276,6 @@ const styles = StyleSheet.create({
   challengeType: {
     fontSize: 14,
     fontFamily: 'Poppins-SemiBold',
-    color: '#666666',
   },
   challengeTitle: {
     fontSize: 20,
@@ -194,7 +308,7 @@ const styles = StyleSheet.create({
   rewardText: {
     fontSize: 14,
     fontFamily: 'Poppins-SemiBold',
-    color: '#ffd700',
+    color: '#d46294',
   },
   progressContainer: {
     height: 8,

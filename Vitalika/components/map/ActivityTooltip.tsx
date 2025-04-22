@@ -1,5 +1,5 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
-import { Clock, Dumbbell } from 'lucide-react-native';
+import { Clock, Dumbbell, Lock } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 
 interface ActivityTooltipProps {
@@ -16,26 +16,31 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
       <View style={styles.tooltip}>
         <Text style={styles.tooltipTitle}>{activity.title}</Text>
         <Text style={styles.tooltipDescription}>
-          {activity.description}
+          {activity.status === 'locked' 
+            ? 'Completa las actividades anteriores para desbloquear esta actividad.'
+            : activity.description
+          }
         </Text>
         
-        <View style={styles.tooltipMetadata}>
-          <View style={styles.metadataItem}>
-            <Clock size={16} color="#666666" />
-            <Text style={styles.metadataText}>
-              {activity.duration} min
-            </Text>
+        {activity.status !== 'locked' && (
+          <View style={styles.tooltipMetadata}>
+            <View style={styles.metadataItem}>
+              <Clock size={16} color="#666666" />
+              <Text style={styles.metadataText}>
+                {activity.duration} min
+              </Text>
+            </View>
+            <View style={styles.metadataItem}>
+              <Dumbbell size={16} color={getDifficultyColor(activity.difficulty)} />
+              <Text style={[
+                styles.metadataText,
+                { color: getDifficultyColor(activity.difficulty) }
+              ]}>
+                {activity.difficulty}
+              </Text>
+            </View>
           </View>
-          <View style={styles.metadataItem}>
-            <Dumbbell size={16} color={getDifficultyColor(activity.difficulty)} />
-            <Text style={[
-              styles.metadataText,
-              { color: getDifficultyColor(activity.difficulty) }
-            ]}>
-              {activity.difficulty}
-            </Text>
-          </View>
-        </View>
+        )}
 
         <Pressable
           style={[
@@ -44,18 +49,28 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
               backgroundColor:
                 activity.status === 'locked'
                   ? '#e5e5e5'
+                  : activity.status === 'completed'
+                  ? '#66ca95'
                   : '#66ca95',
             },
           ]}
           onPress={() => {
             if (activity.status !== 'locked') {
-              router.push('/activity');
+              router.push(`/activity?id=${activity.id}`);
             }
           }}
+          disabled={activity.status === 'locked'}
         >
-          <Text style={styles.startButtonText}>
-            {activity.status === 'locked' ? 'Bloqueado' : 'Comenzar'}
-          </Text>
+          {activity.status === 'locked' ? (
+            <View style={styles.lockedContainer}>
+              <Lock size={20} color="#999999" />
+              <Text style={styles.lockedText}>Bloqueado</Text>
+            </View>
+          ) : activity.status === 'completed' ? (
+            <Text style={styles.startButtonText}>Completado</Text>
+          ) : (
+            <Text style={styles.startButtonText}>Comenzar</Text>
+          )}
         </Pressable>
       </View>
     </View>
@@ -141,5 +156,15 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontFamily: 'Poppins-Bold',
     color: '#ffffff',
+  },
+  lockedContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  lockedText: {
+    fontSize: 18,
+    fontFamily: 'Poppins-Bold',
+    color: '#999999',
   },
 });

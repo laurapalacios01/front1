@@ -17,7 +17,7 @@ export const calculatePositions = () => {
 
 const positions = calculatePositions();
 
-export const stages = [
+export let stages = [
   {
     id: 1,
     name: "Conexión",
@@ -26,13 +26,13 @@ export const stages = [
     activities: [
       {
         id: 1,
-        title: 'Grounding y respiración',
-        description: 'Descalzo debes pisar el pasto con técnicas de respiración 4-7-8',
+        title: 'Meditación en la Naturaleza',
+        description: 'Conecta con la naturaleza a través de la meditación guiada en un espacio al aire libre',
         icon: Leaf,
         category: 'nature',
         status: 'active',
-        position: positions[6],
-        duration: 5,
+        position: positions[6], // Start from bottom
+        duration: 20,
         difficulty: 'Muy fácil',
       },
       {
@@ -121,3 +121,29 @@ export const stages = [
     })),
   },
 ];
+
+export const updateStageStatus = (stageId: number, status: string) => {
+  stages = stages.map(stage => {
+    if (stage.id === stageId) {
+      return { ...stage, status };
+    }
+    return stage;
+  });
+};
+
+export const updateActivityStatus = (stageId: number, activityId: number, status: string) => {
+  stages = stages.map(stage => {
+    if (stage.id === stageId) {
+      return {
+        ...stage,
+        activities: stage.activities.map(activity => {
+          if (activity.id === activityId) {
+            return { ...activity, status };
+          }
+          return activity;
+        }),
+      };
+    }
+    return stage;
+  });
+};
