@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function Login() {
   const router = useRouter();
@@ -41,6 +42,12 @@ export default function Login() {
 
   return (
     <View style={styles.container}>
+
+        <LinearGradient
+            colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
+            style={StyleSheet.absoluteFill}
+        />
+
       <Pressable style={styles.backButton} onPress={() => router.back()}>
         <ArrowLeft size={24} color="#4771b7" />
       </Pressable>
@@ -118,7 +125,7 @@ const styles = StyleSheet.create({
     marginBottom: 32,
   },
   form: {
-    gap: 20,
+    gap: 32,
   },
   inputContainer: {
     gap: 8,
@@ -134,7 +141,9 @@ const styles = StyleSheet.create({
     padding: 16,
     fontSize: 16,
     fontFamily: 'Poppins-Regular',
-  },
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+},
   forgotPassword: {
     alignSelf: 'flex-end',
   },

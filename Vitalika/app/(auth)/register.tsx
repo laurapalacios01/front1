@@ -5,6 +5,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function Register() {
 
@@ -21,7 +22,8 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [countryCity, setCountryCity] = useState('');
+  const [country, setCountry] = useState('');
+  const [city, setCity] = useState('');
   const [phone, setPhone] = useState('');
   const [disease, setDisease] = useState('');
   const [medications, setMedications] = useState('');
@@ -29,7 +31,6 @@ export default function Register() {
   const [physicalActivity, setPhysicalActivity] = useState('');
 
   const handleRegister = async () => {
-    const [country, city] = countryCity.split(',').map(s => s.trim());
 
     try {
       const response = await fetch('http://3.138.101.234:8000/api/v1/users/signup', {
@@ -71,6 +72,11 @@ export default function Register() {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <LinearGradient
+        colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
+        style={StyleSheet.absoluteFill}
+      />    
+
       <Pressable style={styles.backButton} onPress={() => router.back()}>
         <ArrowLeft size={24} color="#4771b7" />
       </Pressable>
@@ -183,13 +189,22 @@ export default function Register() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Información de Contacto</Text>
             <View style={styles.inputContainer}>
-              <Text style={styles.label}>País y ciudad</Text>
+              <Text style={styles.label}>País</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Ej: Colombia, Bogotá"
+                placeholder="Ej: Chile"
                 placeholderTextColor="#999"
-                value={countryCity}
-                onChangeText={setCountryCity}
+                value={country}
+                onChangeText={setCountry}
+              />
+            
+              <Text style={styles.label}>Ciudad</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Ej: Santiago"
+                placeholderTextColor="#999"
+                value={city}
+                onChangeText={setCity}
               />
             </View>
 
