@@ -18,14 +18,6 @@ const reasons = [
     text: 'Mi capacidad física no me lo permite',
   },
   {
-    id: 'boring',
-    text: 'No me resulta interesante',
-  },
-  {
-    id: 'time',
-    text: 'No tengo suficiente tiempo ahora',
-  },
-  {
     id: 'energy',
     text: 'No tengo la energía necesaria',
   },

@@ -8,21 +8,21 @@ interface InstructionsModalProps {
 }
 
 export function InstructionsModal({ visible, onClose, isFirstTime = false }: InstructionsModalProps) {
+  if (!visible) return null;
+
   return (
     <Modal
       transparent
-      visible={visible}
       animationType="fade"
       onRequestClose={onClose}
-      statusBarTranslucent
+      statusBarTranslucent={Platform.OS === 'ios'}
     >
       <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <Pressable 
+        <View
           style={[
             styles.modalContent,
             Platform.OS === 'android' && styles.modalContentAndroid
-          ]} 
-          onPress={e => e.stopPropagation()}
+          ]}
         >
           <Pressable 
             style={styles.closeButton} 
@@ -49,7 +49,7 @@ export function InstructionsModal({ visible, onClose, isFirstTime = false }: Ins
           >
             <Text style={styles.buttonText}>¡Entendido!</Text>
           </Pressable>
-        </Pressable>
+        </View>
       </Pressable>
     </Modal>
   );
