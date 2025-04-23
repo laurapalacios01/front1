@@ -18,9 +18,12 @@ export function InstructionsModal({ visible, onClose, isFirstTime = false }: Ins
     >
       <TouchableWithoutFeedback onPress={onClose}>
         <View style={styles.modalOverlay}>
-          <TouchableWithoutFeedback onPress={() => {}}>
+          <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
             <View style={styles.modalContentWrapper}>
-              <View style={styles.modalContent}>
+              <View style={[
+                styles.modalContent,
+                Platform.OS === 'android' && styles.modalContentAndroid
+              ]}>
                 <Pressable
                   style={styles.closeButton}
                   onPress={onClose}
@@ -62,6 +65,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
+    paddingTop: Platform.OS === 'android' ? 40 : 0,
   },
   modalContentWrapper: {
     width: '100%',
@@ -78,6 +82,9 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.35,
     shadowRadius: 16,
+  },
+  modalContentAndroid: {
+    elevation: 5,
   },
   closeButton: {
     position: 'absolute',
