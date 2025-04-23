@@ -16,12 +16,16 @@ export function InstructionsModal({ visible, onClose, isFirstTime = false }: Ins
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.modalOverlay}>
-        <View 
+      <Pressable 
+        style={styles.modalOverlay} 
+        onPress={onClose}
+      >
+        <Pressable 
           style={[
             styles.modalContent,
             Platform.OS === 'android' && styles.modalContentAndroid
-          ]}
+          ]} 
+          onPress={e => e.stopPropagation()}
         >
           <Pressable 
             style={styles.closeButton} 
@@ -48,8 +52,8 @@ export function InstructionsModal({ visible, onClose, isFirstTime = false }: Ins
           >
             <Text style={styles.buttonText}>¡Entendido!</Text>
           </Pressable>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }
@@ -68,7 +72,7 @@ const styles = StyleSheet.create({
     padding: 24,
     width: '100%',
     maxWidth: 400,
-    position: 'relative',
+    maxHeight: '80%',
     elevation: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 12 },
@@ -77,7 +81,7 @@ const styles = StyleSheet.create({
   },
   modalContentAndroid: {
     elevation: 5,
-    marginTop: Platform.OS === 'android' ? -80 : 0,
+    marginTop: Platform.OS === 'android' ? -40 : 0,
   },
   closeButton: {
     position: 'absolute',
