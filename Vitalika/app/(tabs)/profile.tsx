@@ -5,7 +5,8 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { ArrowLeft } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Modal } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage'; // Importación de AsyncStorage
+import AsyncStorage from '@react-native-async-storage/async-storage'; 
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function EditProfile() {
     const router = useRouter();
@@ -17,7 +18,8 @@ export default function EditProfile() {
     const [oldPassword, setOldPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmNewPassword, setConfirmNewPassword] = useState('');
-    const [countryCity, setCountryCity] = useState('');
+    const [country, setCountry] = useState('');
+    const [city, setCity] = useState('');
     const [token, setToken] = useState<string>(''); // Especificamos que siempre esperamos un string
 
     useEffect(() => {
@@ -46,7 +48,8 @@ export default function EditProfile() {
                 if (response.ok) {
                     setName(data.name || '');
                     setEmail(data.email || '');
-                    setCountryCity(`${data.country}, ${data.city}`);
+                    setCity(data.city || '');
+                    setCountry(data.country || '');
                 } else {
                     alert('Error al obtener los datos del usuario');
                 }
@@ -60,8 +63,6 @@ export default function EditProfile() {
     }, [token]); // Dependemos del token para hacer la solicitud
 
     const handleSaveProfile = async () => {
-        const [country, city] = countryCity.split(',').map(s => s.trim());
-
         try {
             const response = await fetch('http://3.138.101.234:8000/api/v1/users/me', {
                 method: 'PATCH',
@@ -133,6 +134,10 @@ export default function EditProfile() {
 
     return (
         <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        <LinearGradient
+            colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
+            style={StyleSheet.absoluteFill}
+        />
         <Pressable style={styles.backButton} onPress={() => router.back()}>
             <ArrowLeft size={24} color="#4771b7" />
         </Pressable>
@@ -175,13 +180,27 @@ export default function EditProfile() {
             <View style={styles.section}>
 
                 <View style={styles.inputContainer}>
-                <Text style={styles.label}>País y ciudad</Text>
+                <Text style={styles.label}>País</Text>
                 <TextInput
                     style={styles.input}
-                    placeholder="Ej: Chile, Santiago"
+                    placeholder="Ej: Chile"
                     placeholderTextColor="#999"
-                    value={countryCity}
-                    onChangeText={setCountryCity}
+                    value={country}
+                    onChangeText={setCountry}
+                />
+                </View>
+            </View>
+
+            <View style={styles.section}>
+
+                <View style={styles.inputContainer}>
+                <Text style={styles.label}>Ciudad</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Ej: Santiago"
+                    placeholderTextColor="#999"
+                    value={city}
+                    onChangeText={setCity}
                 />
                 </View>
             </View>
