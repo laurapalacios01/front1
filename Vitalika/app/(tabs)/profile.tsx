@@ -1,12 +1,11 @@
 import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, Platform } from 'react-native';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { ArrowLeft } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Modal } from 'react-native';
-import { useEffect } from 'react';
-
+import AsyncStorage from '@react-native-async-storage/async-storage'; // Importación de AsyncStorage
 
 export default function EditProfile() {
     const router = useRouter();
@@ -19,109 +18,116 @@ export default function EditProfile() {
     const [newPassword, setNewPassword] = useState('');
     const [confirmNewPassword, setConfirmNewPassword] = useState('');
     const [countryCity, setCountryCity] = useState('');
+    const [token, setToken] = useState<string>(''); // Especificamos que siempre esperamos un string
 
-    const token = localStorage.getItem('token');
+    useEffect(() => {
+        const getToken = async () => {
+            const savedToken = await AsyncStorage.getItem('token'); // Usamos AsyncStorage en lugar de localStorage
+            setToken(savedToken || '');  // Si es null, se asigna un string vacío
+        };
+
+        getToken();
+    }, []);
 
     useEffect(() => {
         const fetchUserData = async () => {
-      
-          try {
-            const response = await fetch('http://3.138.101.234:8000/api/v1/users/me', {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-            });
-      
-            const data = await response.json();
-            console.log('Usuario:', data);
-      
-            if (response.ok) {
-              setName(data.name || '');
-              setEmail(data.email || '');
-              setCountryCity(`${data.country}, ${data.city}`);
-            } else {
-              alert('Error al obtener los datos del usuario');
+            if (!token) return; // Si no hay token, no hacemos la solicitud
+
+            try {
+                const response = await fetch('http://3.138.101.234:8000/api/v1/users/me', {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
+
+                const data = await response.json();
+                console.log('Usuario:', data);
+
+                if (response.ok) {
+                    setName(data.name || '');
+                    setEmail(data.email || '');
+                    setCountryCity(`${data.country}, ${data.city}`);
+                } else {
+                    alert('Error al obtener los datos del usuario');
+                }
+            } catch (error) {
+                console.error('Error al obtener perfil:', error);
+                alert('No se pudo conectar al servidor');
             }
-          } catch (error) {
-            console.error('Error al obtener perfil:', error);
-            alert('No se pudo conectar al servidor');
-          }
         };
-      
+
         fetchUserData();
-      }, []);
+    }, [token]); // Dependemos del token para hacer la solicitud
 
     const handleSaveProfile = async () => {
         const [country, city] = countryCity.split(',').map(s => s.trim());
-      
+
         try {
-          const response = await fetch('http://localhost:8000/api/v1/users/me', {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              name,
-              email,
-              country,
-              city,
-            }),
-          });
-      
-          const data = await response.json();
-      
-          if (response.ok) {
-            alert('Perfil actualizado correctamente');
-          } else {
-            alert(data.detail || 'Error al actualizar perfil');
-          }
+            const response = await fetch('http://3.138.101.234:8000/api/v1/users/me', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    country,
+                    city,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert('Perfil actualizado correctamente');
+            } else {
+                alert(data.detail || 'Error al actualizar perfil');
+            }
         } catch (error) {
-          console.error(error);
-          alert('No se pudo conectar al servidor');
+            console.error(error);
+            alert('No se pudo conectar al servidor');
         }
     };
 
     const handleChangePassword = async () => {
         if (!oldPassword || !newPassword || !confirmNewPassword) {
-          alert('Por favor completa todos los campos');
-          return;
+            alert('Por favor completa todos los campos');
+            return;
         }
-      
+
         if (newPassword !== confirmNewPassword) {
-          alert('Las nuevas contraseñas no coinciden');
-          return;
+            alert('Las nuevas contraseñas no coinciden');
+            return;
         }
-      
-        const token = localStorage.getItem('token');
-      
+
         try {
-          const response = await fetch('http://localhost:8000/api/v1/users/me/password', {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              current_password: oldPassword,
-              new_password: newPassword,
-            }),
-          });
-      
-          const data = await response.json();
-      
-          if (response.ok) {
-            alert('Contraseña actualizada correctamente');
-            setShowPasswordModal(false);
-            setOldPassword('');
-            setNewPassword('');
-            setConfirmNewPassword('');
-          } else {
-            alert(data.detail || 'Error al cambiar la contraseña');
-          }
+            const response = await fetch('http://3.138.101.234:8000/api/v1/users/me/password', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    current_password: oldPassword,
+                    new_password: newPassword,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                alert('Contraseña actualizada correctamente');
+                setShowPasswordModal(false);
+                setOldPassword('');
+                setNewPassword('');
+                setConfirmNewPassword('');
+            } else {
+                alert(data.detail || 'Error al cambiar la contraseña');
+            }
         } catch (error) {
-          console.error('Error:', error);
-          alert('No se pudo conectar al servidor');
+            console.error('Error:', error);
+            alert('No se pudo conectar al servidor');
         }
     };
 

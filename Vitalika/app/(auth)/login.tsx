@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function Login() {
   const router = useRouter();
@@ -22,12 +23,12 @@ export default function Login() {
           password: password,
         }).toString(),
       });
-  
+
       const data = await response.json();
       console.log('Login response:', data);
-  
+
       if (response.ok && data.access_token) {
-        localStorage.setItem('token', data.access_token);
+        await AsyncStorage.setItem('token', data.access_token);
         router.replace('/(tabs)');
       } else {
         alert('Correo o contraseña incorrectos');
@@ -37,7 +38,6 @@ export default function Login() {
       alert('Error al conectar con el servidor');
     }
   };
-  
 
   return (
     <View style={styles.container}>
