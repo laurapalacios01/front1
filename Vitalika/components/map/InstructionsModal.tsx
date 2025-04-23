@@ -8,17 +8,16 @@ interface InstructionsModalProps {
 }
 
 export function InstructionsModal({ visible, onClose, isFirstTime = false }: InstructionsModalProps) {
-  if (!visible) return null;
-
   return (
     <Modal
       transparent
+      visible={visible}
       animationType="fade"
       onRequestClose={onClose}
-      statusBarTranslucent={Platform.OS === 'ios'}
+      statusBarTranslucent
     >
-      <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <View
+      <View style={styles.modalOverlay}>
+        <View 
           style={[
             styles.modalContent,
             Platform.OS === 'android' && styles.modalContentAndroid
@@ -50,7 +49,7 @@ export function InstructionsModal({ visible, onClose, isFirstTime = false }: Ins
             <Text style={styles.buttonText}>¡Entendido!</Text>
           </Pressable>
         </View>
-      </Pressable>
+      </View>
     </Modal>
   );
 }
@@ -61,8 +60,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
-    paddingTop: Platform.OS === 'android' ? 40 : 20,
+    paddingHorizontal: 20,
   },
   modalContent: {
     backgroundColor: '#ffffff',
@@ -70,7 +68,7 @@ const styles = StyleSheet.create({
     padding: 24,
     width: '100%',
     maxWidth: 400,
-    maxHeight: '90%',
+    position: 'relative',
     elevation: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 12 },
@@ -79,21 +77,22 @@ const styles = StyleSheet.create({
   },
   modalContentAndroid: {
     elevation: 5,
+    marginTop: Platform.OS === 'android' ? -80 : 0,
   },
   closeButton: {
     position: 'absolute',
     right: 16,
     top: 16,
     padding: 8,
-    zIndex: 1,
+    zIndex: 2,
   },
   title: {
     fontSize: 24,
     fontFamily: 'Poppins-Bold',
     color: '#4771b7',
     textAlign: 'center',
+    marginTop: 32,
     marginBottom: 24,
-    marginTop: 8,
   },
   instructionContainer: {
     marginBottom: 24,
