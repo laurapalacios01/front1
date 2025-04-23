@@ -1,64 +1,59 @@
-import { View, Text, StyleSheet, Pressable, Modal } from 'react-native';
+import { View, Text, StyleSheet, Modal, TouchableWithoutFeedback, Pressable, Platform } from 'react-native';
 import { X } from 'lucide-react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useState, useEffect } from 'react';
 
-export function InstructionsModal() {
-  const [visible, setVisible] = useState(false);
+interface InstructionsModalProps {
+  visible: boolean;
+  onClose: () => void;
+  isFirstTime?: boolean;
+}
 
-  useEffect(() => {
-    checkFirstTime();
-  }, []);
-
-  const checkFirstTime = async () => {
-    try {
-      const hasSeenInstructions = await AsyncStorage.getItem('hasSeenInstructions');
-      if (!hasSeenInstructions) {
-        setVisible(true);
-      }
-    } catch (error) {
-      console.error('Error checking first time status:', error);
-    }
-  };
-
-  const handleClose = async () => {
-    try {
-      await AsyncStorage.setItem('hasSeenInstructions', 'true');
-      setVisible(false);
-    } catch (error) {
-      console.error('Error saving first time status:', error);
-    }
-  };
-
-  if (!visible) return null;
-
+export function InstructionsModal({ visible, onClose, isFirstTime = false }: InstructionsModalProps) {
   return (
     <Modal
       transparent
       visible={visible}
       animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
     >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <Pressable style={styles.closeButton} onPress={handleClose}>
-            <X size={24} color="#666666" />
-          </Pressable>
-          
-          <Text style={styles.title}>¡Bienvenido a tu Viaje!</Text>
-          
-          <View style={styles.instructionContainer}>
-            <Text style={styles.instructionTitle}>Cómo Jugar:</Text>
-            <Text style={styles.instruction}>1. Comienza desde arriba y avanza hacia abajo</Text>
-            <Text style={styles.instruction}>2. Completa actividades para desbloquear nuevos niveles</Text>
-            <Text style={styles.instruction}>3. Mantén tu racha diaria para ganar más vits</Text>
-            <Text style={styles.instruction}>4. Desbloquea las etapas para in completando tu viaje</Text>
-          </View>
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.modalOverlay}>
+          <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+            <View style={styles.modalContentWrapper}>
+              <View style={[
+                styles.modalContent,
+                Platform.OS === 'android' && styles.modalContentAndroid
+              ]}>
+                <Pressable
+                  style={styles.closeButton}
+                  onPress={onClose}
+                  hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+                >
+                  <X size={24} color="#666666" />
+                </Pressable>
 
-          <Pressable style={styles.button} onPress={handleClose}>
-            <Text style={styles.buttonText}>¡Entendido!</Text>
-          </Pressable>
+                <Text style={styles.title}>¡Bienvenido a tu Viaje!</Text>
+
+                <View style={styles.instructionContainer}>
+                  <Text style={styles.instructionTitle}>Cómo Jugar:</Text>
+                  <Text style={styles.instruction}>1. Comienza desde abajo y avanza hacia arriba</Text>
+                  <Text style={styles.instruction}>2. Completa actividades para desbloquear nuevos niveles</Text>
+                  <Text style={styles.instruction}>3. Mantén tu racha diaria para ganar más vits</Text>
+                  <Text style={styles.instruction}>4. Desbloquea todas las etapas para completar tu viaje</Text>
+                </View>
+
+                <Pressable
+                  style={styles.button}
+                  onPress={onClose}
+                  android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
+                >
+                  <Text style={styles.buttonText}>¡Entendido!</Text>
+                </Pressable>
+              </View>
+            </View>
+          </TouchableWithoutFeedback>
         </View>
-      </View>
+      </TouchableWithoutFeedback>
     </Modal>
   );
 }
@@ -69,31 +64,41 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: Platform.OS === 'android' ? 40 : 0,
+  },
+  modalContentWrapper: {
+    width: '100%',
+    maxWidth: 400,
+    alignSelf: 'center',
   },
   modalContent: {
     backgroundColor: '#ffffff',
     borderRadius: 20,
     padding: 24,
     width: '100%',
-    maxWidth: 400,
     elevation: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.35,
     shadowRadius: 16,
   },
+  modalContentAndroid: {
+    elevation: 5,
+  },
   closeButton: {
     position: 'absolute',
     right: 16,
     top: 16,
     padding: 8,
+    zIndex: 2,
   },
   title: {
     fontSize: 24,
     fontFamily: 'Poppins-Bold',
     color: '#4771b7',
     textAlign: 'center',
+    marginTop: 32,
     marginBottom: 24,
   },
   instructionContainer: {
