@@ -7,13 +7,67 @@ import { ArrowLeft, Eye, EyeOff } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 export default function Register() {
+
   const router = useRouter();
+
   const [dob, setDob] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [livingWith, setLivingWith] = useState('');
   const [activityFreq, setActivityFreq] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [countryCity, setCountryCity] = useState('');
+  const [phone, setPhone] = useState('');
+  const [disease, setDisease] = useState('');
+  const [medications, setMedications] = useState('');
+  const [physicalPain, setPhysicalPain] = useState('');
+  const [physicalActivity, setPhysicalActivity] = useState('');
+
+  const handleRegister = async () => {
+    const [country, city] = countryCity.split(',').map(s => s.trim());
+
+    try {
+      const response = await fetch('http://3.138.101.234:8000/api/v1/users/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          birthdate: dob.toISOString().split('T')[0],
+          email,
+          phone,
+          country,
+          city,
+          lives_with: livingWith,
+          app_usage_freq: activityFreq,
+          password,
+          medications,
+          physical_activity: physicalActivity,
+          activity_freq: activityFreq,
+          disease,
+          physical_pain: physicalPain,
+        }),
+      });
+
+      const data = await response.json();
+      console.log('Respuesta:', data);
+
+      if (response.ok) {
+        router.push('/preferences');
+      } else {
+        alert('Error: ' + (data || 'Ocurrió un problema al registrar.'));
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('No se pudo conectar al servidor.');
+    }
+  };
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -35,6 +89,8 @@ export default function Register() {
                 placeholder="Tu nombre"
                 placeholderTextColor="#999"
                 autoCapitalize="words"
+                value={name}
+                onChangeText={setName}
               />
             </View>
 
@@ -70,6 +126,8 @@ export default function Register() {
                 placeholderTextColor="#999"
                 keyboardType="email-address"
                 autoCapitalize="none"
+                value={email}
+                onChangeText={setEmail}
               />
             </View>
 
@@ -81,6 +139,8 @@ export default function Register() {
                   placeholder="Crea una contraseña segura"
                   placeholderTextColor="#999"
                   secureTextEntry={!showPassword}
+                  value={password}
+                  onChangeText={setPassword}
                 />
                 <Pressable
                   style={styles.eyeIcon}
@@ -103,6 +163,8 @@ export default function Register() {
                   placeholder="Confirma tu contraseña"
                   placeholderTextColor="#999"
                   secureTextEntry={!showConfirmPassword}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
                 />
                 <Pressable
                   style={styles.eyeIcon}
@@ -126,6 +188,8 @@ export default function Register() {
                 style={styles.input}
                 placeholder="Ej: Colombia, Bogotá"
                 placeholderTextColor="#999"
+                value={countryCity}
+                onChangeText={setCountryCity}
               />
             </View>
 
@@ -136,6 +200,8 @@ export default function Register() {
                 placeholder="Tu número de celular"
                 placeholderTextColor="#999"
                 keyboardType="phone-pad"
+                value={phone}
+                onChangeText={setPhone}
               />
             </View>
           </View>
@@ -167,6 +233,8 @@ export default function Register() {
                 placeholderTextColor="#999"
                 multiline
                 numberOfLines={3}
+                value={disease}
+                onChangeText={setDisease}
               />
             </View>
 
@@ -178,6 +246,8 @@ export default function Register() {
                 placeholderTextColor="#999"
                 multiline
                 numberOfLines={3}
+                value={medications}
+                onChangeText={setMedications}
               />
             </View>
 
@@ -189,6 +259,8 @@ export default function Register() {
                 placeholderTextColor="#999"
                 multiline
                 numberOfLines={3}
+                value={physicalPain}
+                onChangeText={setPhysicalPain}
               />
             </View>
           </View>
@@ -200,6 +272,8 @@ export default function Register() {
                 style={styles.input}
                 placeholder="Ej: Yoga, Running, Gimnasio"
                 placeholderTextColor="#999"
+                value={physicalActivity}
+                onChangeText={setPhysicalActivity}
               />
             </View>
 
@@ -227,9 +301,10 @@ export default function Register() {
             <Text style={styles.termsLink}>Términos y Condiciones</Text>
           </Text>
 
-        <Pressable style={styles.button} onPress={() => router.push('/preferences')}>
-          <Text style={styles.buttonText}>Continuar</Text>
-        </Pressable>
+          <Pressable style={styles.button} onPress={handleRegister}>
+            <Text style={styles.buttonText}>Continuar</Text>
+          </Pressable>
+
         </View>
       </Animated.View>
     </ScrollView>
