@@ -2,6 +2,7 @@ import { Pressable, View, Text, StyleSheet, ImageBackground } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DraggableFlatList, {ScaleDecorator,} from 'react-native-draggable-flatlist';
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 
 const preferenciasIniciales = [
   { key: '1', label: 'Yoga', image: require('../../assets/images/yoga.jpg') },
@@ -24,8 +25,10 @@ type Preferencia = {
 
 export default function PreferenciasView() {
     const [data, setData] = useState<Preferencia[]>(preferenciasIniciales);
+    const router = useRouter();
     const handleEnviar = () => {
       console.log('Preferencias ordenadas:', data.map((item) => item.label));
+      router.replace('/(tabs)');
     };
   
 
