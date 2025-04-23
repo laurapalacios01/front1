@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Modal, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Modal, Pressable, ScrollView, Platform } from 'react-native';
 import { TriangleAlert as AlertTriangle } from 'lucide-react-native';
 import { useState } from 'react';
 
@@ -40,73 +40,79 @@ export function ChangeActivityModal({ visible, onConfirm, onClose }: ChangeActiv
       transparent
       animationType="fade"
       onRequestClose={onClose}
+      statusBarTranslucent
     >
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <View style={styles.iconContainer}>
-            <AlertTriangle size={48} color="#ff9500" />
-          </View>
+      <Pressable style={styles.modalOverlay} onPress={onClose}>
+        <Pressable style={styles.modalContent} onPress={e => e.stopPropagation()}>
+          <ScrollView 
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.scrollContent}
+          >
+            <View style={styles.iconContainer}>
+              <AlertTriangle size={48} color="#ff9500" />
+            </View>
 
-          <Text style={styles.title}>¿Por qué quieres cambiar?</Text>
-          <Text style={styles.subtitle}>
-            Selecciona el motivo por el que deseas cambiar de actividad
-          </Text>
+            <Text style={styles.title}>¿Por qué quieres cambiar?</Text>
+            <Text style={styles.subtitle}>
+              Selecciona el motivo por el que deseas cambiar de actividad
+            </Text>
 
-          <View style={styles.reasonsContainer}>
-            {reasons.map((reason) => (
+            <View style={styles.reasonsContainer}>
+              {reasons.map((reason) => (
+                <Pressable
+                  key={reason.id}
+                  style={[
+                    styles.reasonButton,
+                    selectedReason === reason.id && styles.reasonButtonSelected,
+                  ]}
+                  onPress={() => setSelectedReason(reason.id)}
+                >
+                  <Text style={[
+                    styles.reasonText,
+                    selectedReason === reason.id && styles.reasonTextSelected,
+                  ]}>
+                    {reason.text}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <View style={styles.buttonContainer}>
               <Pressable
-                key={reason.id}
+                style={[styles.button, styles.cancelButton]}
+                onPress={() => {
+                  setSelectedReason(null);
+                  onClose();
+                }}
+              >
+                <Text style={styles.cancelButtonText}>Cancelar</Text>
+              </Pressable>
+
+              <Pressable
                 style={[
-                  styles.reasonButton,
-                  selectedReason === reason.id && styles.reasonButtonSelected,
+                  styles.button,
+                  styles.confirmButton,
+                  !selectedReason && styles.buttonDisabled,
                 ]}
-                onPress={() => setSelectedReason(reason.id)}
+                onPress={() => {
+                  if (selectedReason) {
+                    onConfirm(selectedReason);
+                    setSelectedReason(null);
+                  }
+                }}
+                disabled={!selectedReason}
               >
                 <Text style={[
-                  styles.reasonText,
-                  selectedReason === reason.id && styles.reasonTextSelected,
+                  styles.confirmButtonText,
+                  !selectedReason && styles.buttonTextDisabled,
                 ]}>
-                  {reason.text}
+                  Cambiar
                 </Text>
               </Pressable>
-            ))}
-          </View>
-
-          <View style={styles.buttonContainer}>
-            <Pressable
-              style={[styles.button, styles.cancelButton]}
-              onPress={() => {
-                setSelectedReason(null);
-                onClose();
-              }}
-            >
-              <Text style={styles.cancelButtonText}>Cancelar</Text>
-            </Pressable>
-
-            <Pressable
-              style={[
-                styles.button,
-                styles.confirmButton,
-                !selectedReason && styles.buttonDisabled,
-              ]}
-              onPress={() => {
-                if (selectedReason) {
-                  onConfirm(selectedReason);
-                  setSelectedReason(null);
-                }
-              }}
-              disabled={!selectedReason}
-            >
-              <Text style={[
-                styles.confirmButtonText,
-                !selectedReason && styles.buttonTextDisabled,
-              ]}>
-                Cambiar
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-      </View>
+            </View>
+          </ScrollView>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }
@@ -118,16 +124,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
+    paddingTop: Platform.OS === 'android' ? 40 : 24,
   },
   modalContent: {
     backgroundColor: '#ffffff',
     borderRadius: 20,
-    padding: 24,
     width: '100%',
     maxWidth: 400,
-    alignItems: 'center',
+    maxHeight: '90%',
+  },
+  scrollContent: {
+    padding: 24,
   },
   iconContainer: {
+    alignItems: 'center',
     marginBottom: 16,
   },
   title: {

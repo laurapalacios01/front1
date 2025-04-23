@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Modal, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Modal, Pressable, Platform } from 'react-native';
 import { X } from 'lucide-react-native';
 
 interface InstructionsModalProps {
@@ -7,16 +7,23 @@ interface InstructionsModalProps {
   isFirstTime?: boolean;
 }
 
-function InstructionsModal({ visible, onClose, isFirstTime = false }: InstructionsModalProps) {
+export function InstructionsModal({ visible, onClose, isFirstTime = false }: InstructionsModalProps) {
   return (
     <Modal
       transparent
       visible={visible}
       animationType="fade"
       onRequestClose={onClose}
+      statusBarTranslucent
     >
       <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <Pressable style={styles.modalContent} onPress={e => e.stopPropagation()}>
+        <Pressable 
+          style={[
+            styles.modalContent,
+            Platform.OS === 'android' && styles.modalContentAndroid
+          ]} 
+          onPress={e => e.stopPropagation()}
+        >
           <Pressable 
             style={styles.closeButton} 
             onPress={onClose}
@@ -35,7 +42,11 @@ function InstructionsModal({ visible, onClose, isFirstTime = false }: Instructio
             <Text style={styles.instruction}>4. Desbloquea todas las etapas para completar tu viaje</Text>
           </View>
 
-          <Pressable style={styles.button} onPress={onClose}>
+          <Pressable 
+            style={styles.button} 
+            onPress={onClose}
+            android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
+          >
             <Text style={styles.buttonText}>¡Entendido!</Text>
           </Pressable>
         </Pressable>
@@ -51,6 +62,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
+    paddingTop: Platform.OS === 'android' ? 40 : 20,
   },
   modalContent: {
     backgroundColor: '#ffffff',
@@ -58,11 +70,15 @@ const styles = StyleSheet.create({
     padding: 24,
     width: '100%',
     maxWidth: 400,
+    maxHeight: '90%',
     elevation: 24,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.35,
     shadowRadius: 16,
+  },
+  modalContentAndroid: {
+    elevation: 5,
   },
   closeButton: {
     position: 'absolute',
@@ -77,6 +93,7 @@ const styles = StyleSheet.create({
     color: '#4771b7',
     textAlign: 'center',
     marginBottom: 24,
+    marginTop: 8,
   },
   instructionContainer: {
     marginBottom: 24,
@@ -106,5 +123,3 @@ const styles = StyleSheet.create({
     color: '#ffffff',
   },
 });
-
-export { InstructionsModal };
