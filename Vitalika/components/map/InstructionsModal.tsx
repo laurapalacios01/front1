@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Modal, Pressable, Platform } from 'react-native';
+import { View, Text, StyleSheet, Modal, Pressable, Platform, TouchableWithoutFeedback } from 'react-native';
 import { X } from 'lucide-react-native';
 
 interface InstructionsModalProps {
@@ -16,44 +16,44 @@ export function InstructionsModal({ visible, onClose, isFirstTime = false }: Ins
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <Pressable 
-        style={styles.modalOverlay} 
-        onPress={onClose}
-      >
-        <Pressable 
-          style={[
-            styles.modalContent,
-            Platform.OS === 'android' && styles.modalContentAndroid
-          ]} 
-          onPress={e => e.stopPropagation()}
-        >
-          <Pressable 
-            style={styles.closeButton} 
-            onPress={onClose}
-            hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          >
-            <X size={24} color="#666666" />
-          </Pressable>
-          
-          <Text style={styles.title}>¡Bienvenido a tu Viaje!</Text>
-          
-          <View style={styles.instructionContainer}>
-            <Text style={styles.instructionTitle}>Cómo Jugar:</Text>
-            <Text style={styles.instruction}>1. Comienza desde abajo y avanza hacia arriba</Text>
-            <Text style={styles.instruction}>2. Completa actividades para desbloquear nuevos niveles</Text>
-            <Text style={styles.instruction}>3. Mantén tu racha diaria para ganar más vits</Text>
-            <Text style={styles.instruction}>4. Desbloquea todas las etapas para completar tu viaje</Text>
-          </View>
+      <TouchableWithoutFeedback onPress={onClose}>
+        <View style={styles.modalOverlay}>
+          <TouchableWithoutFeedback>
+            <View
+              style={[
+                styles.modalContent,
+                Platform.OS === 'android' && styles.modalContentAndroid
+              ]}
+            >
+              <Pressable
+                style={styles.closeButton}
+                onPress={onClose}
+                hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+              >
+                <X size={24} color="#666666" />
+              </Pressable>
 
-          <Pressable 
-            style={styles.button} 
-            onPress={onClose}
-            android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
-          >
-            <Text style={styles.buttonText}>¡Entendido!</Text>
-          </Pressable>
-        </Pressable>
-      </Pressable>
+              <Text style={styles.title}>¡Bienvenido a tu Viaje!</Text>
+
+              <View style={styles.instructionContainer}>
+                <Text style={styles.instructionTitle}>Cómo Jugar:</Text>
+                <Text style={styles.instruction}>1. Comienza desde abajo y avanza hacia arriba</Text>
+                <Text style={styles.instruction}>2. Completa actividades para desbloquear nuevos niveles</Text>
+                <Text style={styles.instruction}>3. Mantén tu racha diaria para ganar más vits</Text>
+                <Text style={styles.instruction}>4. Desbloquea todas las etapas para completar tu viaje</Text>
+              </View>
+
+              <Pressable
+                style={styles.button}
+                onPress={onClose}
+                android_ripple={{ color: 'rgba(255, 255, 255, 0.2)' }}
+              >
+                <Text style={styles.buttonText}>¡Entendido!</Text>
+              </Pressable>
+            </View>
+          </TouchableWithoutFeedback>
+        </View>
+      </TouchableWithoutFeedback>
     </Modal>
   );
 }
@@ -78,10 +78,11 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.35,
     shadowRadius: 16,
+    alignSelf: 'center',
+    flexShrink: 0,
   },
   modalContentAndroid: {
     elevation: 5,
-    marginTop: Platform.OS === 'android' ? -40 : 0,
   },
   closeButton: {
     position: 'absolute',
