@@ -15,7 +15,9 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.ndelpiano.Vitalika",
+      "usesCleartextTraffic": true
     },
     "web": {
       "bundler": "metro",
@@ -33,10 +35,21 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "./plugins/withNetworkSecurityConfig"
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "8240101a-a9fe-4897-a9bb-f3534261349b"
+      }
     }
   }
 }
+
+
