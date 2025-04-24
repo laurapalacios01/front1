@@ -6,6 +6,7 @@ import { Picker } from '@react-native-picker/picker';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function Register() {
 
@@ -60,6 +61,28 @@ export default function Register() {
       console.log('Respuesta:', data);
 
       if (response.ok) {
+        try{
+        const response = await fetch('http://3.138.101.234:8000/api/v1/login/access-token', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: ({
+            username: email,
+            password: password,
+          }).toString(),
+        });
+  
+        const data = await response.json();
+        console.log('Registro response:', data);
+  
+        if (response.ok && data.access_token) {
+          await AsyncStorage.setItem('token', data.access_token);
+        } 
+      } catch (error) {
+        console.error('Error registro:', error);
+        alert('Error al conectar con el servidor');
+      }
         router.push('/preferences');
       } else {
         alert('Error: ' + (data || 'Ocurrió un problema al registrar.'));
