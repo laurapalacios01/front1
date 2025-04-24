@@ -1,8 +1,9 @@
 import { Pressable, View, Text, StyleSheet, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import DraggableFlatList, {ScaleDecorator,} from 'react-native-draggable-flatlist';
+import FlatList, {ScaleDecorator,} from 'react-native-draggable-flatlist';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 const preferenciasIniciales = [
   { key: '1', label: 'Yoga', image: require('../../assets/images/yoga.jpg') },
@@ -37,11 +38,11 @@ export default function PreferenciasView() {
         <Text style={styles.titulo}>Ordena tus preferencias</Text>
         <Text style={styles.subtitulo}>Arrastra para ordenar de la más a la menos preferida</Text>
   
-        <DraggableFlatList
+        <FlatList
           data={data}
           onDragEnd={({ data }) => setData(data)}
           keyExtractor={(item) => item.key}
-          renderItem={({ item, drag, isActive }) => (
+          renderItem={({ item, drag}) => (
             <ScaleDecorator>
               <Pressable
                 onLongPress={drag}
@@ -67,76 +68,77 @@ export default function PreferenciasView() {
     );
   }
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: '#F9FAFB',
-      paddingHorizontal: 20,
-      paddingTop: 20,
-    },
-    titulo: {
-      fontSize: 22,
-      fontWeight: '700',
-      color: '#4771b7',
-      height: 35,
-    },
-    subtitulo: {
-      fontSize: 16,
-      color: '#6B7280',
-      marginBottom: 10,
-    },
-    itemShadow: {
-      marginBottom: 8,
-      borderRadius: 16,
-      overflow: 'hidden',
-      elevation: 4,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.15,
-      shadowRadius: 6,
-    },
-    itemContent: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      padding: 16,
-      height: 50,
-      position: 'relative',
-      width: '100%'
-
-    },
-    imageBackground: {
-      resizeMode: 'cover',
-    },
-    overlay: {
-      ...StyleSheet.absoluteFillObject,
-      backgroundColor: 'rgba(255,255,255,0.75)',
-    },
-    index: {
-      fontSize: 20,
-      fontWeight: 'bold',
-      color: '#111',
-      width: 30,
-      textAlign: 'right',
-      marginRight: 12,
-    },
-    itemText: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: '#111',
-      flexShrink: 1,
-    },
-    boton: {
-      backgroundColor: '#66ca95',
-      padding: 14,
-      borderRadius: 12,
-      alignItems: 'center',
-      marginTop: 10,
-      marginBottom: 20,
-    },
-    botonTexto: {
-      color: '#fff',
-      fontWeight: '600',
-      fontSize: 16,
-    },
-  });
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+    paddingHorizontal: wp('5%'),
+    paddingTop: hp('3%'),
+  },
+  titulo: {
+    fontSize: wp('5.5%'),
+    fontWeight: '700',
+    color: '#4771b7',
+    marginBottom: hp('1%'),
+  },
+  subtitulo: {
+    fontSize: wp('4%'),
+    color: '#6B7280',
+    marginBottom: hp('1.5%'),
+  },
+  itemShadow: {
+    marginBottom: hp('1.5%'),
+    borderRadius: 16,
+    overflow: 'hidden',
+    elevation: 4,
+    backgroundColor: '#fff',
+    width: wp('90%'),
+    alignSelf: 'center',
+  },
+  itemContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: wp('1.5%'),
+    height: hp('5.7%'),
+    width: wp('90%'),
+    alignSelf: 'center',
+    position: 'relative',
+  },
+  imageBackground: {
+    resizeMode: 'cover',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255,255,255,0.75)',
+  },
+  index: {
+    fontSize: wp('5%'),
+    fontWeight: 'bold',
+    color: '#111',
+    width: wp('10%'),
+    textAlign: 'right',
+    marginRight: wp('3%'),
+  },
+  itemText: {
+    fontSize: wp('4.5%'),
+    fontWeight: '600',
+    color: '#111',
+    flexShrink: 1,
+    flexWrap: 'wrap',
+  },
+  boton: {
+    backgroundColor: '#66ca95',
+    padding: hp('2%'),
+    borderRadius: 12,
+    alignItems: 'center',
+    marginBottom: hp('5%'),
+    width: wp('90%'),
+    alignSelf: 'center',
+  },
+  botonTexto: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: wp('4%'),
+  },
+});
   

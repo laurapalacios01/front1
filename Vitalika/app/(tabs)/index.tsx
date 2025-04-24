@@ -114,19 +114,7 @@ export default function MapScreen() {
         <StatsBar 
           vits={vits} 
           streak={streak} 
-          onHelpPress={() => setShowInstructions(true)} 
-        />
-
-        <InstructionsModal 
-          visible={showFirstTimeInstructions} 
-          onClose={handleFirstTimeClose}
-          isFirstTime={true}
-        />
-
-        <InstructionsModal 
-          visible={showInstructions} 
-          onClose={() => setShowInstructions(false)}
-          isFirstTime={false}
+          onHelpPress={() => setShowInstructions(false)} 
         />
 
         <Pressable 
