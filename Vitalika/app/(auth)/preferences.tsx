@@ -27,10 +27,28 @@ type Preferencia = {
 export default function PreferenciasView() {
     const [data, setData] = useState<Preferencia[]>(preferenciasIniciales);
     const router = useRouter();
-    const handleEnviar = () => {
-      console.log('Preferencias ordenadas:', data.map((item) => item.label));
-      router.replace('/(tabs)');
+
+    const handleEnviar = async () => {
+      try {
+          await fetch('http://3.138.101.234:8000/api/v1/preferences', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              area: "yoga",
+              preference_rank: 1,
+            }),
+          });
+    
+        console.log('Preferencias guardadas');
+        router.replace('/(tabs)');
+      } catch (error) {
+        console.error('Error al guardar preferencias:', error);
+        alert('Ocurrió un error al guardar tus preferencias.');
+      }
     };
+    
   
 
     return (

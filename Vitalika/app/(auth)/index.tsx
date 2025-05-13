@@ -3,10 +3,12 @@ import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import logo from '../../assets/images/logo.png'; 
-import PreferenciasView from '../(auth)/preferences';
+import { useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 
 export default function AuthHome() {
-  const router = useRouter();
+  const router = useRouter();  
 
   return (
     <View style={styles.container}>

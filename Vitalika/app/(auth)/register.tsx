@@ -31,10 +31,68 @@ export default function Register() {
   const [physicalPain, setPhysicalPain] = useState('');
   const [physicalActivity, setPhysicalActivity] = useState('');
 
+  const enfermedadesDisponibles = [
+    'Hipertensión arterial',
+    'Diabetes',
+    'Osteoartritis (dolor o rigidez frecuente en las articulaciones)',
+    'Enfermedad isquémica del corazón (angina de pecho, infarto previo)',
+    'Osteoporosis (debilidad en los huesos diagnosticada)',
+    'Enfermedad Pulmonar Obstructiva Crónica (EPOC) o enfisema/bronquitis crónica',
+    'Cataratas diagnosticadas',
+    'Enfermedad renal crónica',
+    'Cáncer (de cualquier tipo)',
+    'Otro',
+  ];
+
+  const [enfermedadesSeleccionadas, setEnfermedadesSeleccionadas] = useState<string[]>([]);
+
+  const toggleEnfermedad = (nombre: string) => {
+    setEnfermedadesSeleccionadas((prev) =>
+      prev.includes(nombre)
+        ? prev.filter((e) => e !== nombre)
+        : [...prev, nombre]
+    );
+  };
+
+  const [cancer, setCancer] = useState('');
+  const [otraEnfermedad, setOtraEnfermedad] = useState('');
+
+  let enfermedadesFinales = [...enfermedadesSeleccionadas];
+
+  if (enfermedadesFinales.includes('Cáncer (de cualquier tipo)') && cancer.trim() !== '') {
+    enfermedadesFinales = enfermedadesFinales.filter((e) => e !== 'Cáncer (de cualquier tipo)');
+    enfermedadesFinales.push(`Cáncer: ${cancer.trim()}`);
+  }
+  
+  if (enfermedadesFinales.includes('Otro') && otraEnfermedad.trim() !== '') {
+    enfermedadesFinales = enfermedadesFinales.filter((e) => e !== 'Otro');
+    enfermedadesFinales.push(otraEnfermedad.trim());
+  }
+
   const handleRegister = async () => {
 
+    if (!name || !email || !password || !confirmPassword) {
+      alert('Por favor completa todos los campos obligatorios.');
+      return;
+    }
+    
+    if (!email.includes('@')) {
+      alert('Por favor ingresa un correo válido.');
+      return;
+    }
+    
+    if (password.length < 8) {
+      alert('La contraseña debe tener al menos 8 caracteres.');
+      return;
+    }
+    
+    if (password !== confirmPassword) {
+      alert('Las contraseñas no coinciden.');
+      return;
+    }
+
     try {
-      const response = await fetch('http://3.138.101.234:8000/api/v1/users/signup', {
+      const registerResponse = await fetch('http://3.138.101.234:8000/api/v1/users/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -52,41 +110,48 @@ export default function Register() {
           medications,
           physical_activity: physicalActivity,
           activity_freq: activityFreq,
-          disease,
+          disease: enfermedadesFinales.join(', '),
           physical_pain: physicalPain,
         }),
       });
 
-      const data = await response.json();
-      console.log('Respuesta:', data);
+      const registerData = await registerResponse.json();
+      console.log('Registro response:', registerData);
 
-      if (response.ok) {
-        try{
-        const response = await fetch('http://3.138.101.234:8000/api/v1/login/access-token', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: ({
-            username: email,
-            password: password,
-          }).toString(),
-        });
-  
-        const data = await response.json();
-        console.log('Registro response:', data);
-  
-        if (response.ok && data.access_token) {
-          await AsyncStorage.setItem('token', data.access_token);
-        } 
-      } catch (error) {
-        console.error('Error registro:', error);
-        alert('Error al conectar con el servidor');
+      if (!registerResponse.ok) {
+        if (registerResponse.status === 400) {
+          alert('Este correo ya está registrado.');
+        } else if (registerResponse.status === 401) {
+          alert('Hay datos inválidos. Revisa tu información.');
+        } else {
+          alert('Error inesperado al registrar: ' + (registerData.detail || ''));
+        }
+        return;
       }
+
+      // reg exitoso -> incicio sesión para obtener token
+
+      const loginResponse = await fetch('http://3.138.101.234:8000/api/v1/login/access-token', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          username: email,
+          password: password,
+        }).toString(),
+      });
+
+      const loginData = await loginResponse.json();
+      console.log('Login response:', loginData);
+
+      if (loginResponse.ok && loginData.access_token) {
+        await AsyncStorage.setItem('token', loginData.access_token);
         router.push('/preferences');
       } else {
-        alert('Error: ' + (data || 'Ocurrió un problema al registrar.'));
+        alert('Error al iniciar sesión automáticamente. Intenta hacerlo manualmente.');
       }
+
     } catch (error) {
       console.error('Error:', error);
       alert('No se pudo conectar al servidor.');
@@ -264,17 +329,46 @@ export default function Register() {
             </View>
 
             <View style={styles.inputContainer}>
-              <Text style={styles.label}>Enfermedades</Text>
+            <Text style={styles.label}>¿Tienes alguna enfermedad? Selecciona las que apliquen:</Text>
+
+            {enfermedadesDisponibles.map((enf) => (
+              <Pressable
+                key={enf}
+                style={styles.checkboxItem}
+                onPress={() => toggleEnfermedad(enf)}
+              >
+                <View
+                  style={[
+                    styles.checkbox,
+                    enfermedadesSeleccionadas.includes(enf) && styles.checkboxChecked,
+                  ]}
+                />
+                <Text style={styles.checkboxLabel}>{enf}</Text>
+              </Pressable>
+            ))}
+
+            {enfermedadesSeleccionadas.includes('Cáncer (de cualquier tipo)') && (
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="Lista tus enfermedades (separadas por coma)"
+                placeholder="¿Qué tipo de cáncer?"
                 placeholderTextColor="#999"
-                multiline
-                numberOfLines={3}
-                value={disease}
-                onChangeText={setDisease}
+                value={cancer}
+                onChangeText={setCancer}
               />
-            </View>
+            )}
+
+            {enfermedadesSeleccionadas.includes('Otro') && (
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                placeholder="Especifica otra enfermedad"
+                placeholderTextColor="#999"
+                value={otraEnfermedad}
+                onChangeText={setOtraEnfermedad}
+              />
+            )}
+          </View>
+
+
 
             <View style={styles.inputContainer}>
               <Text style={styles.label}>Medicamentos</Text>
@@ -470,4 +564,29 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-SemiBold',
     fontSize: 16,
   },
+  checkboxItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  
+  checkbox: {
+    width: 20,
+    height: 20,
+    borderWidth: 1,
+    borderColor: '#aaa',
+    borderRadius: 4,
+    marginRight: 10,
+  },
+  
+  checkboxChecked: {
+    backgroundColor: '#66ca95',
+    borderColor: '#66ca95',
+  },
+  
+  checkboxLabel: {
+    fontSize: 15,
+    color: '#333',
+    fontFamily: 'Poppins-Regular',
+  },  
 });
