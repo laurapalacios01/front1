@@ -22,6 +22,9 @@ import { getCategoryColor, getDifficultyColor } from '@/utils/colors';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
 import { useVits } from '@/hooks/useVits';
 import { VitsReward } from '@/components/VitsReward';
+import { useRouter } from 'expo-router';
+
+
 
 const { width } = Dimensions.get('window');
 const CIRCLE_SIZE = 90;
@@ -36,6 +39,7 @@ export default function MapScreen() {
   const { progress, loading, resetProgress } = useActivityProgress();
   const [showInstructions, setShowInstructions] = useState(false);
   const [showFirstTimeInstructions, setShowFirstTimeInstructions] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     checkFirstTime();
@@ -115,7 +119,17 @@ export default function MapScreen() {
           vits={vits} 
           streak={streak} 
           onHelpPress={() => setShowInstructions(false)} 
+          onLogoutPress={async () => {
+            try {
+              await AsyncStorage.removeItem('token'); 
+              router.replace('/(auth)');
+            } catch (error) {
+              console.error('Error al cerrar sesión:', error);
+              alert('No se pudo cerrar sesión. Inténtalo nuevamente.');
+            }
+          }}
         />
+
 
         <Pressable 
           style={styles.resetButton}

@@ -2,7 +2,7 @@ import { View, Text, Pressable, StyleSheet, TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -12,7 +12,24 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  const [loading, setLoading] = useState(false);
+
   const handleLogin = async () => {
+
+    if (loading) return;
+
+    if (!email || !password) {
+      alert('Por favor ingresa tu correo y contraseña.');
+      return;
+    }
+  
+    if (!email.includes('@')) {
+      alert('El correo ingresado no es válido.');
+      return;
+    }
+
+    setLoading(true);
+
     try {
       const response = await fetch('http://3.138.101.234:8000/api/v1/login/access-token', {
         method: 'POST',
@@ -84,12 +101,10 @@ export default function Login() {
             <Text style={styles.forgotPasswordText}>¿Olvidaste tu contraseña?</Text>
           </Pressable>
 
-          <Pressable 
-            style={styles.button} 
-            onPress={handleLogin}
-          >
-            <Text style={styles.buttonText}>Iniciar sesión</Text>
+          <Pressable style={[styles.button, loading && styles.disabledButton]} onPress={handleLogin} disabled={loading}>
+            <Text style={styles.buttonText}>{loading ? 'Ingresando...' : 'Iniciar sesión'}</Text>
           </Pressable>
+
         </View>
       </Animated.View>
     </View>
@@ -169,4 +184,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins-SemiBold',
     fontSize: 16,
   },
+  disabledButton: {
+    opacity: 0.6,
+  }, 
 });
