@@ -18,6 +18,7 @@ export default function EditProfile() {
     const [confirmNewPassword, setConfirmNewPassword] = useState('');
     const [country, setCountry] = useState('');
     const [city, setCity] = useState('');
+    const [comuna, setComuna] = useState('');
     const [phone, setPhone] = useState('');
     const [disease, setDisease] = useState('');
     const [medications, setMedications] = useState('');
@@ -33,6 +34,7 @@ export default function EditProfile() {
         const getToken = async () => {
             const savedToken = await AsyncStorage.getItem('token'); 
             setToken(savedToken || '');  
+            console.log('Token:', savedToken);
         };
 
         getToken();
@@ -43,7 +45,7 @@ export default function EditProfile() {
             if (!token) return; // Si no hay token, no hacemos la solicitud
 
             try {
-                const response = await fetch('http://3.138.101.234:8000/api/v1/users/me', {
+                const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
@@ -57,6 +59,7 @@ export default function EditProfile() {
                     setEmail(data.email || '');
                     setCity(data.city || '');
                     setCountry(data.country || '');
+                    setComuna(data.comuna || '');
                     setPhone(data.phone || '');
                     setDisease(data.disease || '');
                     setMedications(data.medications || '');
@@ -77,7 +80,7 @@ export default function EditProfile() {
 
     const handleSaveProfile = async () => {
         try {
-            const response = await fetch('http://3.138.101.234:8000/api/v1/users/me', {
+            const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -88,6 +91,7 @@ export default function EditProfile() {
                     email,
                     country,
                     city,
+                    comuna,
                     phone,
                     disease,
                     medications,
@@ -122,7 +126,7 @@ export default function EditProfile() {
         }
 
         try {
-            const response = await fetch('http://3.138.101.234:8000/api/v1/users/me/password', {
+            const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me/password', {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -153,7 +157,7 @@ export default function EditProfile() {
 
     const handleDeleteAccount = async () => {
         try {
-        const response = await fetch('http://3.138.101.234:8000/api/v1/users/me', {
+        const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
             method: 'DELETE',
             headers: {
             Authorization: `Bearer ${token}`,
@@ -245,6 +249,20 @@ export default function EditProfile() {
                     placeholderTextColor="#999"
                     value={city}
                     onChangeText={setCity}
+                />
+                </View>
+            </View>
+
+            <View style={styles.section}>
+
+                <View style={styles.inputContainer}>
+                <Text style={styles.label}>Comuna</Text>
+                <TextInput
+                    style={styles.input}
+                    placeholder="Ej: Las Condes"
+                    placeholderTextColor="#999"
+                    value={comuna}
+                    onChangeText={setComuna}
                 />
                 </View>
             </View>

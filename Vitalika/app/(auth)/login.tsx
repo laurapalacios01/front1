@@ -31,7 +31,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://3.138.101.234:8000/api/v1/login/access-token', {
+      const response = await fetch('https://vitalika.duckdns.org/api/v1/login/access-token', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',

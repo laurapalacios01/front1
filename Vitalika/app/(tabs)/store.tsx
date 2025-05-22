@@ -3,6 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { CircleDollarSign, Gift, ShoppingBag, Video, Users, Gamepad2, Heart } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useVits } from '@/hooks/useVits';
+import { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storeService, Product } from '../../src/services/storeService'; 
+
 
 const categories = [
   {
@@ -126,6 +130,39 @@ const categories = [
 
 export default function StoreScreen() {
   const { vits } = useVits();
+  const [rewards, setRewards] = useState<Product[]>([]);
+  const [loadingRewards, setLoadingRewards] = useState(true);
+  const [token, setToken] = useState<string>(''); 
+
+  useEffect(() => {
+    const getToken = async () => {
+        const savedToken = await AsyncStorage.getItem('token'); 
+        setToken(savedToken || '');  
+    };
+
+    getToken();
+  }, []);
+
+  console.log('storeService:', storeService);
+
+  
+  useEffect(() => {
+    const loadRewards = async () => {
+      try {
+        const datas = await storeService.getProducts();
+        setRewards(datas);
+        console.log('Rewards desde el backend:', datas);
+      } catch (error) {
+        console.error('Error al cargar rewards:', error);
+      } finally {
+        setLoadingRewards(false);
+      }
+    };
+  
+    loadRewards();
+  }, []);
+  
+  
 
   return (
     <ScrollView style={styles.container}>

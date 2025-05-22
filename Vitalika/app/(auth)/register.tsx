@@ -25,8 +25,8 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [country, setCountry] = useState('');
   const [city, setCity] = useState('');
+  const [comuna, setComuna] = useState('');
   const [phone, setPhone] = useState('');
-  const [disease, setDisease] = useState('');
   const [medications, setMedications] = useState('');
   const [physicalPain, setPhysicalPain] = useState('');
   const [physicalActivity, setPhysicalActivity] = useState('');
@@ -92,7 +92,7 @@ export default function Register() {
     }
 
     try {
-      const registerResponse = await fetch('http://3.138.101.234:8000/api/v1/users/signup', {
+      /*const registerResponse = await fetch('https://vitalika.duckdns.org/api/v1/users/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -104,6 +104,7 @@ export default function Register() {
           phone,
           country,
           city,
+          comuna,
           lives_with: livingWith,
           app_usage_freq: activityFreq,
           password,
@@ -127,11 +128,12 @@ export default function Register() {
           alert('Error inesperado al registrar: ' + (registerData.detail || ''));
         }
         return;
-      }
+      }*/
+      
 
       // reg exitoso -> incicio sesión para obtener token
 
-      const loginResponse = await fetch('http://3.138.101.234:8000/api/v1/login/access-token', {
+      const loginResponse = await fetch('https://vitalika.duckdns.org/api/v1/login/access-token', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -147,6 +149,23 @@ export default function Register() {
 
       if (loginResponse.ok && loginData.access_token) {
         await AsyncStorage.setItem('token', loginData.access_token);
+        console.log('No hay progreso, creando nuevo snack...');
+        
+        console.log('Token:', loginData.access_token);
+      
+        const createRes = await fetch('https://vitalika.duckdns.org/api/v1/snack-progress/newsnack', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${loginData.access_token}`,
+          },
+        });
+    
+        if (!createRes.ok) {
+          const errText = await createRes.text();
+          throw new Error(`Error creando progreso inicial: ${errText}`);
+        }
+
         router.push('/preferences');
       } else {
         alert('Error al iniciar sesión automáticamente. Intenta hacerlo manualmente.');
@@ -293,6 +312,15 @@ export default function Register() {
                 placeholderTextColor="#999"
                 value={city}
                 onChangeText={setCity}
+              />
+              
+              <Text style={styles.label}>Comuna</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Ej: Las Condes"
+                placeholderTextColor="#999"
+                value={comuna}
+                onChangeText={setComuna}
               />
             </View>
 

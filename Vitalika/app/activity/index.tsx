@@ -98,7 +98,7 @@ export default function ActivityScreen() {
     // Wait for the reward animation to complete before navigating
     setTimeout(async () => {
       if (nextActivity) {
-        await completeActivity(activityId, nextActivity.id);
+        await completeActivity(activityId.toString());
       }
       router.replace('/(tabs)');
     }, 2000); // Match this with the animation duration in VitsReward

@@ -4,6 +4,8 @@ import FlatList, {ScaleDecorator,} from 'react-native-draggable-flatlist';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import AsyncStorage from '@react-native-async-storage/async-storage'; 
+import { useEffect } from 'react';
 
 const preferenciasIniciales = [
   { key: '1', label: 'Yoga', image: require('../../assets/images/yoga.jpg') },
@@ -27,21 +29,52 @@ type Preferencia = {
 export default function PreferenciasView() {
     const [data, setData] = useState<Preferencia[]>(preferenciasIniciales);
     const router = useRouter();
+    const [token, setToken] = useState<string>(''); 
+
+    useEffect(() => {
+      const getToken = async () => {
+          const savedToken = await AsyncStorage.getItem('token'); 
+          setToken(savedToken || '');  
+      };
+
+      getToken();
+    }, []);
 
     const handleEnviar = async () => {
+      if (!token) {
+        alert("Error: No se encontró el token. Por favor, vuelve a iniciar sesión.");
+        return;
+      }
       try {
-          await fetch('http://3.138.101.234:8000/api/v1/preferences', {
+        for (let i = 0; i < data.length; i++) {
+          const item = data[i];
+    
+          const response = await fetch('https://vitalika.duckdns.org/api/v1/preferences', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({
-              area: "yoga",
-              preference_rank: 1,
+              area: item.label,
+              preference_rank: i + 1,
             }),
           });
     
-        console.log('Preferencias guardadas');
+          if (!response.ok) {
+            const errorData = await response.json();
+            console.error('Error response:', errorData);
+            throw new Error(`Error al guardar preferencia ${item.label}`);
+          }
+          else{
+            console.log('area', item.label, ':', i + 1)
+            console.log(response.body)
+          }
+
+          await new Promise(resolve => setTimeout(resolve, 250)); 
+        }
+    
+        console.log('Todas las preferencias guardadas correctamente');
         router.replace('/(tabs)');
       } catch (error) {
         console.error('Error al guardar preferencias:', error);

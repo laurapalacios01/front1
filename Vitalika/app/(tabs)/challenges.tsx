@@ -1,9 +1,11 @@
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Flame, CircleDollarSign, Droplets, Coffee } from 'lucide-react-native';
 import { useVits } from '@/hooks/useVits';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { streakService } from '../../src/services/streakService';
 
 const challenges = [
   {
@@ -32,6 +34,22 @@ const challenges = [
 
 export default function ChallengesScreen() {
   const { vits } = useVits();
+
+  useEffect(() => {
+    const fetchStreak = async () => {
+      try {
+        const result = await streakService.ensureProgress();
+        console.log('Respuesta del streak:', result);
+      } catch (error) {
+        console.error('Error al asegurar progreso del streak:', error);
+      }
+    };
+  
+    fetchStreak();
+  }, []);
+  
+
+
 
   return (
     <ScrollView style={styles.container}>
