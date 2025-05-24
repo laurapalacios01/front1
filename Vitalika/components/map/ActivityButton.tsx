@@ -51,6 +51,7 @@ export function ActivityButton({ activity, isActive, colorSet, onPress }: Activi
       
       <Pressable
         onPressIn={() => {
+          if (activity.status === 'locked') return; 
           scale.value = withSpring(0.9, { 
             mass: 0.5,
             damping: 12,
@@ -63,6 +64,7 @@ export function ActivityButton({ activity, isActive, colorSet, onPress }: Activi
           );
         }}
         onPressOut={() => {
+          if (activity.status === 'locked') return; 
           scale.value = withSpring(1, {
             mass: 0.5,
             damping: 12,

@@ -13,7 +13,7 @@ import Svg, { Path } from 'react-native-svg';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Lock, CircleCheck as CheckCircle2, RefreshCw } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { stages, calculatePositions } from '@/data/stages';
+import { calculatePositions } from '@/data/stages';
 import { ActivityButton } from '@/components/map/ActivityButton';
 import { ActivityTooltip } from '@/components/map/ActivityTooltip';
 import { StatsBar } from '@/components/map/StatsBar';
@@ -24,8 +24,6 @@ import { useVits } from '@/hooks/useVits';
 import { VitsReward } from '@/components/VitsReward';
 import { useRouter } from 'expo-router';
 
-
-
 const { width } = Dimensions.get('window');
 const CIRCLE_SIZE = 90;
 const STAGE_HEIGHT = 800;
@@ -33,7 +31,7 @@ const STAGE_HEIGHT = 800;
 const positions = calculatePositions();
 
 export default function MapScreen() {
-  const [selectedActivity, setSelectedActivity] = useState<number | null>(null);
+  const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const { vits, isAnimating } = useVits();
   const [streak, setStreak] = useState(7);
   const { progress, loading, resetProgress } = useActivityProgress();
@@ -75,7 +73,7 @@ export default function MapScreen() {
     return 'locked';
   };
 
-  const renderPaths = (activities: typeof stages[0]['activities']) => {
+  const renderPaths = (activities: any[]) => {
     return activities.slice(0, -1).map((activity, index) => {
       const nextActivity = activities[index + 1];
       const activityStatus = getActivityStatus(activity);
@@ -143,39 +141,34 @@ export default function MapScreen() {
           <VitsReward amount={50} onComplete={() => {}} />
         )}
 
-        {stages.map((stage) => (
-          <View key={stage.id} style={styles.stageContainer}>
-            <View style={[
-              styles.stageHeader,
-              { backgroundColor: stage.color }
-            ]}>
-              <Text style={styles.stageTitle}>Etapa {stage.id}: {stage.name}</Text>
-              {stage.status === 'locked' && (
-                <Lock size={24} color="#ffffff" />
-              )}
-            </View>
+        <View style={styles.stageContainer}>
+          <View style={[styles.stageHeader, { backgroundColor: '#3f61a6' }]}>
+            <Text style={styles.stageTitle}>Etapa 1: Conexión</Text>
+          </View>
 
-            <View style={styles.mapContainer}>
-              <Svg style={StyleSheet.absoluteFill} height={STAGE_HEIGHT + 400}>
-                {renderPaths(stage.activities)}
-              </Svg>
+          <View style={styles.mapContainer}>
+            <Svg style={StyleSheet.absoluteFill} height={STAGE_HEIGHT + 400}>
+              {renderPaths(progress.activities)}
+            </Svg>
 
-              {stage.activities.map((activity) => {
+            {progress.activities
+              .map((activity) => {
                 const activityStatus = getActivityStatus(activity);
                 const colorSet = getCategoryColor(activity.category, activityStatus);
                 const isActive = activityStatus === 'active';
                 const isCompleted = activityStatus === 'completed';
 
+
                 return (
                   <Animated.View
                     key={activity.id}
-                    entering={FadeInDown.delay(activity.id * 200)}
+                    entering={FadeInDown.delay(activity.id.length * 200)}
                     style={[
                       styles.activityContainer,
                       {
                         position: 'absolute',
-                        left: activity.position.x,
-                        top: activity.position.y,
+                        left: activity.position?.x || 100,
+                        top: activity.position?.y || 100,
                         zIndex: selectedActivity === activity.id ? 2 : 1,
                       },
                     ]}
@@ -188,16 +181,13 @@ export default function MapScreen() {
                     <ActivityButton
                       activity={{
                         ...activity,
-                        status: activityStatus,
                       }}
                       isActive={isActive}
                       colorSet={colorSet}
                       onPress={() => {
-                        if (stage.status !== 'locked' && activityStatus !== 'locked') {
-                          setSelectedActivity(
-                            selectedActivity === activity.id ? null : activity.id
-                          );
-                        }
+                        setSelectedActivity(
+                          selectedActivity === activity.id ? null : activity.id
+                        );
                       }}
                     />
 
@@ -205,7 +195,6 @@ export default function MapScreen() {
                       <ActivityTooltip
                         activity={{
                           ...activity,
-                          status: activityStatus,
                         }}
                         getDifficultyColor={getDifficultyColor}
                       />
@@ -213,9 +202,9 @@ export default function MapScreen() {
                   </Animated.View>
                 );
               })}
-            </View>
           </View>
-        ))}
+        </View>
+
       </ScrollView>
     </TouchableWithoutFeedback>
   );

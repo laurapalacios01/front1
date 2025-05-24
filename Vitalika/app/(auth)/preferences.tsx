@@ -8,22 +8,23 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect } from 'react';
 
 const preferenciasIniciales = [
-  { key: '1', label: 'Yoga', image: require('../../assets/images/yoga.jpg') },
-  { key: '2', label: 'Pilates', image: require('../../assets/images/pilates.jpg') },
-  { key: '3', label: 'Movilidad', image: require('../../assets/images/movilidad.jpeg') },
-  { key: '4', label: 'Meditación', image: require('../../assets/images/meditacion.jpg') },
-  { key: '5', label: 'Entrenamiento funcional y fuerza', image: require('../../assets/images/funcional.jpeg') },
-  { key: '6', label: 'Imaginería', image: require('../../assets/images/imagineria.jpeg') },
-  { key: '7', label: 'Alimentación saludable', image: require('../../assets/images/alimentacion.jpg') },
-  { key: '8', label: 'Grounding', image: require('../../assets/images/grounding.jpg') },
-  { key: '9', label: 'Danza', image: require('../../assets/images/danza.jpg') },
-  { key: '10', label: 'Juego', image: require('../../assets/images/juego.jpeg') },
+  { key: '1', label: 'Yoga', image: require('../../assets/images/yoga.jpg'), texto: 'yoga' },
+  { key: '2', label: 'Pilates', image: require('../../assets/images/pilates.jpg'), texto: 'pilates'  },
+  { key: '3', label: 'Movilidad', image: require('../../assets/images/movilidad.jpeg'), texto: 'movilidad'  },
+  { key: '4', label: 'Meditación', image: require('../../assets/images/meditacion.jpg'), texto: 'meditacion'  },
+  { key: '5', label: 'Entrenamiento funcional y fuerza', image: require('../../assets/images/funcional.jpeg'), texto: 'entrenamiento funcional y fuerza'  },
+  { key: '6', label: 'Imaginería', image: require('../../assets/images/imagineria.jpeg'), texto: 'imagineria'  },
+  { key: '7', label: 'Alimentación saludable', image: require('../../assets/images/alimentacion.jpg'), texto: 'alimentacion saludable'  },
+  { key: '8', label: 'Grounding', image: require('../../assets/images/grounding.jpg'), texto: 'grounding'  },
+  { key: '9', label: 'Danza', image: require('../../assets/images/danza.jpg'), texto: 'danza'  },
+  { key: '10', label: 'Juego', image: require('../../assets/images/juego.jpeg'), texto: 'juego'  },
 ];
 
 type Preferencia = {
   key: string;
   label: string;
   image: any;
+  texto: string;
 }; 
 
 export default function PreferenciasView() {
@@ -56,7 +57,7 @@ export default function PreferenciasView() {
               Authorization: `Bearer ${token}`
             },
             body: JSON.stringify({
-              area: item.label,
+              area: item.texto,
               preference_rank: i + 1,
             }),
           });
@@ -67,7 +68,7 @@ export default function PreferenciasView() {
             throw new Error(`Error al guardar preferencia ${item.label}`);
           }
           else{
-            console.log('area', item.label, ':', i + 1)
+            console.log('area', item.texto, ':', i + 1)
             console.log(response.body)
           }
 

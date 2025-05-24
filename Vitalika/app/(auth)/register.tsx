@@ -92,7 +92,7 @@ export default function Register() {
     }
 
     try {
-      /*const registerResponse = await fetch('https://vitalika.duckdns.org/api/v1/users/signup', {
+      const registerResponse = await fetch('https://vitalika.duckdns.org/api/v1/users/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -128,7 +128,7 @@ export default function Register() {
           alert('Error inesperado al registrar: ' + (registerData.detail || ''));
         }
         return;
-      }*/
+      }
       
 
       // reg exitoso -> incicio sesión para obtener token
@@ -153,6 +153,7 @@ export default function Register() {
         
         console.log('Token:', loginData.access_token);
       
+        // crear progreso inicial
         const createRes = await fetch('https://vitalika.duckdns.org/api/v1/snack-progress/newsnack', {
           method: 'POST',
           headers: {
