@@ -14,7 +14,7 @@ export default function MoodSurveyModal({ visible, onClose }: MoodSurveyModalPro
 
   const handleSubmit = () => {
     console.log({ mood, energy });
-    onClose(); // puedes hacer más cosas aquí si quieres
+    onClose(); 
   };
 
   const getEnergyWidth = (energy: number) => {

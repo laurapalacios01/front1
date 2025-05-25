@@ -25,6 +25,7 @@ export interface SnackDetail {
   completed: boolean;
   visibility: boolean;
   position: { x: number; y: number };
+  last_one: boolean;
 }
 
 export interface ActivityProgress {
@@ -117,7 +118,8 @@ export function useActivityProgress() {
             category: snack.category,
             completed: p.completed,
             visibility: p.visibility,
-            position: p.position
+            position: p.position,
+            last_one: p.last_one,
           };
         })
       );
@@ -156,6 +158,7 @@ export function useActivityProgress() {
     }
   };
 
+  // No lo estamos usando 
   const resetProgress = async () => {
     try {
       const token = await AsyncStorage.getItem('token');
@@ -176,5 +179,6 @@ export function useActivityProgress() {
     loading,
     completeActivity,
     resetProgress,
+    loadProgress,
   };
 }

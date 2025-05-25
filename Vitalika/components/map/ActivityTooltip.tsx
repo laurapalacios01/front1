@@ -14,15 +14,22 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
     <View style={styles.tooltipWrapper}>
       <View style={styles.tooltipArrow} />
       <View style={styles.tooltip}>
-        <Text style={styles.tooltipTitle}>{activity.title}</Text>
+        <Text style={styles.tooltipTitle}>
+          {activity.visibility === true
+          ? activity.title
+          : activity.visibility === false
+            ? 'Actividad bloqueada'
+            : 'Actividad completada'
+          }
+        </Text>
         <Text style={styles.tooltipDescription}>
-          {activity.status === 'locked' 
+          {activity.visibility === false 
             ? 'Completa las actividades anteriores para desbloquear esta actividad.'
             : activity.description
           }
         </Text>
         
-        {activity.status !== 'locked' && (
+        {activity.visibility === true && (
           <View style={styles.tooltipMetadata}>
             <View style={styles.metadataItem}>
               <Clock size={16} color="#666666" />
@@ -47,26 +54,42 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
             styles.startButton,
             {
               backgroundColor:
-                activity.status === 'locked'
+                activity.visibility === false
                   ? '#e5e5e5'
-                  : activity.status === 'completed'
+                  : activity.visibility === true
                   ? '#66ca95'
                   : '#66ca95',
             },
           ]}
+          
           onPress={() => {
-            if (activity.status !== 'locked') {
-              router.push(`/activity?id=${activity.id}`);
+            console.log('activity visibilitu al on press:', activity.visibility);
+            if (activity.visibility === true) {
+              console.log('router.push → activity.progress_id:', activity.progress_id);
+              router.push({
+                pathname: '/activity',
+                params: {
+                  id : activity.id,
+                  progress_id: activity.progress_id,
+                  name: activity.name,
+                  description: activity.description,
+                  area: activity.area,
+                  duration: activity.duration,
+                  icon: activity.icon,
+                  last_one: activity.last_one,
+                },
+              });
+              
             }
           }}
-          disabled={activity.status === 'locked'}
+          disabled={activity.visibility === false}
         >
-          {activity.status === 'locked' ? (
+          {activity.visibility === false ? (
             <View style={styles.lockedContainer}>
               <Lock size={20} color="#999999" />
               <Text style={styles.lockedText}>Bloqueado</Text>
             </View>
-          ) : activity.status === 'completed' ? (
+          ) : activity.completed === true ? (
             <Text style={styles.startButtonText}>Completado</Text>
           ) : (
             <Text style={styles.startButtonText}>Comenzar</Text>

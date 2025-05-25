@@ -64,14 +64,11 @@ export default function MapScreen() {
   };
 
   const getActivityStatus = (activity: any) => {
-    if (progress.completedActivities.includes(activity.id)) {
-      return 'completed';
-    }
-    if (activity.id === progress.currentActivityId) {
-      return 'active';
-    }
+    if (activity.completed) return 'completed';
+    if (activity.visibility) return 'active';
     return 'locked';
   };
+  
 
   const renderPaths = (activities: any[]) => {
     return activities.slice(0, -1).map((activity, index) => {
@@ -105,6 +102,7 @@ export default function MapScreen() {
     return null;
   }
 
+
   return (
     <TouchableWithoutFeedback onPress={() => setSelectedActivity(null)}>
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -128,15 +126,6 @@ export default function MapScreen() {
           }}
         />
 
-
-        <Pressable 
-          style={styles.resetButton}
-          onPress={resetProgress}
-        >
-          <RefreshCw size={20} color="#ffffff" />
-          <Text style={styles.resetButtonText}>Reiniciar Progreso</Text>
-        </Pressable>
-
         {isAnimating && (
           <VitsReward amount={50} onComplete={() => {}} />
         )}
@@ -147,7 +136,7 @@ export default function MapScreen() {
           </View>
 
           <View style={styles.mapContainer}>
-            <Svg style={StyleSheet.absoluteFill} height={STAGE_HEIGHT + 400}>
+            <Svg style={StyleSheet.absoluteFill} height={STAGE_HEIGHT}>
               {renderPaths(progress.activities)}
             </Svg>
 
@@ -185,13 +174,16 @@ export default function MapScreen() {
                       isActive={isActive}
                       colorSet={colorSet}
                       onPress={() => {
+
                         setSelectedActivity(
-                          selectedActivity === activity.id ? null : activity.id
+                          selectedActivity === activity.progress_id ? null : activity.progress_id
                         );
+                        console.log('ACTIVITIES MAP:', progress.activities);
+
                       }}
                     />
 
-                    {selectedActivity === activity.id && (
+                    {selectedActivity === activity.progress_id && (
                       <ActivityTooltip
                         activity={{
                           ...activity,
