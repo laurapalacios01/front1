@@ -22,7 +22,7 @@ const feedbackOptions = [
 
 interface FeedbackModalProps {
   visible: boolean;
-  onSubmit: () => void;
+  onSubmit: (ratingId: number) => void;
   onClose: () => void;
 }
 
@@ -87,7 +87,11 @@ export function FeedbackModal({ visible, onSubmit, onClose }: FeedbackModalProps
                 styles.submitButton,
                 !selectedOption && styles.buttonDisabled,
               ]}
-              onPress={onSubmit}
+              onPress={() => {
+                if (selectedOption !== null) {
+                  onSubmit(selectedOption); 
+                }
+              }}
               disabled={!selectedOption}
             >
               <Text style={[

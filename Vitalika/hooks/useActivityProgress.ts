@@ -49,7 +49,7 @@ export function useActivityProgress() {
   const loadProgress = async () => {
     try {
       const token = await AsyncStorage.getItem('token');
-      console.log('Tengo token:', token);
+      //console.log('Tengo token:', token);
 
       let res = await fetch('https://vitalika.duckdns.org/api/v1/snack-progress/', {
         headers: {
@@ -57,7 +57,7 @@ export function useActivityProgress() {
         },
       });
 
-      console.log('Response status de hcaer el fetch del prog:', res.status);
+      //console.log('Response status de hcaer el fetch del prog:', res.status);
   
       if (!res.ok) {
         throw new Error(`Error al obtener progreso: ${res.status}`);
@@ -69,17 +69,17 @@ export function useActivityProgress() {
 
 
       if (progressData.length === 1 && progressData[0].last_one) {
-        console.log("entre a crear mas snacks.");
+        //console.log("entre a crear mas snacks.");
         const userId = progressData[0].id;
-        console.log("ID del usuario:", userId);
+        //console.log("ID del usuario:", userId);
         const resRecom = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/recommendation/${userId}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         });
-        console.log('Response status de crear 5 +:', resRecom.status);
+        //console.log('Response status de crear 5 +:', resRecom.status);
         if (resRecom.ok) {
-          console.log("Recomendaciones generadas.");
+          //console.log("Recomendaciones generadas.");
           await loadProgress(); 
         } else {
           console.error("Error al generar recomendaciones:", resRecom.status);
@@ -97,16 +97,16 @@ export function useActivityProgress() {
 
       const snackDetails = await Promise.all(
         ordered.map(async (p) => {
-          console.log('Snack ID:', p.snack_id);
-          console.log('Visibilidad ID:', p.visibility);
-          console.log('Completado ID:', p.completed);
+          //console.log('Snack ID:', p.snack_id);
+          //console.log('Visibilidad ID:', p.visibility);
+          //console.log('Completado ID:', p.completed);
 
           const resSnack = await fetch(`https://vitalika.duckdns.org/api/v1/snacks/${p.snack_id}`, {
             headers: { Authorization: `Bearer ${token}` },
           });
-          console.log('Response status de hcaer el fetch del snack:', resSnack.status);
+          //console.log('Response status de hcaer el fetch del snack:', resSnack.status);
           const snack = await resSnack.json();
-          console.log('Snack:', snack);
+          //console.log('Snack:', snack);
 
           return {
             id: p.snack_id,
@@ -129,9 +129,6 @@ export function useActivityProgress() {
         currentActivityId: current,
         activities: snackDetails,
       })
-      
-      
-      
       ;
     } catch (error) {
       console.error('Error loading progress from backend:', error);
@@ -150,7 +147,7 @@ export function useActivityProgress() {
           Authorization: `Bearer ${token}`,
         },
       });
-      console.log('Activity completed:', progress_id);
+      //console.log('Activity completed:', progress_id);
 
       await loadProgress();
     } catch (error) {

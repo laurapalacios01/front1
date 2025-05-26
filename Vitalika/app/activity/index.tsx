@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { CircleCheck as CheckCircle2, RefreshCcw } from 'lucide-react-native';
 import { FeedbackModal } from '../../components/activity/FeedbackModal';
 import { ChangeActivityModal } from '../../components/activity/ChangeActivityModal';
+import { MoodSurveyModal } from '../../components/activity/PollModal';
 import { VitsReward } from '@/components/VitsReward';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
 import { useVits } from '@/hooks/useVits';
@@ -58,14 +59,19 @@ export default function ActivityScreen() {
   const router = useRouter();
   const { id, progress_id, name, description, area, duration, icon, last_one } = useLocalSearchParams();
 
-  console.log('Recibido progress_id:', progress_id);
   const [activityCompleted, setActivityCompleted] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
   const [showChangeActivity, setShowChangeActivity] = useState(false);
   const { addVits } = useVits();
   const [showReward, setShowReward] = useState(false);
+  const [showMoodModalBeforeFeedback, setShowMoodModalBeforeFeedback] = useState(false);
 
   const { loadProgress } = useActivityProgress();
+
+  const [energy, setEnergy] = useState<number | null>(null);
+  const [mood, setMood] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<number | null>(null);
+
   
   const [currentActivity, setCurrentActivity] = useState<any>({
     id,
@@ -88,20 +94,49 @@ export default function ActivityScreen() {
   }, []);
 
   const handleComplete = () => {
-    setShowFeedback(true);
+    setShowMoodModalBeforeFeedback(true);
   };
 
-  const handleFeedbackSubmit = async () => {
+  const handlePreFeedbackMoodSubmit = () => {
+    setShowMoodModalBeforeFeedback(false);
+    setShowFeedback(true);
+  };
+  
+
+  const handleFeedbackSubmit = async (feedback: number) => {
     const token = await AsyncStorage.getItem('token');
+    console.log("token", token);
 
     setShowFeedback(false);
     setShowReward(true);
-    addVits(50);
+    //addVits(50);
   
     // Espera animación y vuelve al tab
     try {
-      // ACA revisar si hay que crear más actividades
+      console.log("feedback", feedback, "energy", energy, "mood", mood);
+      if (feedback !== null || energy !== null || mood !== null) {
+        const resEval = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/evaluate`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            evaluation: feedback,
+            user_energy: energy,
+            user_mood: mood,
+          }),
+        });
+    
+        if (!resEval.ok) {
+          console.error('Error al enviar evaluación:', resEval.status);
+        }
+        console.log('Evaluación enviada con éxito:', resEval);
+      }
+      
 
+
+      // ACA revisar si hay que crear más actividades
       if (last_one === 'true') {
 
         console.log("Última actividad completada. Generando nuevas...");
@@ -114,23 +149,26 @@ export default function ActivityScreen() {
       
         if (resRecom.ok) {
           console.log("Nuevas actividades generadas con éxito.");
-          useActivityProgress()
+          await loadProgress()
         } else {
           console.error("Error al generar nuevas actividades:", resRecom.status);
         }
+      }
 
-        const res = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/complete`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-  
-        if (!res.ok) {
-          console.error('Error al completar actividad:', res.status);
-          return;
-        }
+      console.log("Completando actividad...", progress_id);
+      const res = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/complete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      console.log("Actividad completada:", res);
+
+      if (!res.ok) {
+        console.error('Error al completar actividad:', res.status);
+        return;
       }
     } catch (error) {
       console.error('Error al completar actividad:', error);
@@ -156,11 +194,11 @@ export default function ActivityScreen() {
         },
       });
 
-      console.log('Respuesta al cambiar actividad:', res);
+      //console.log('Respuesta al cambiar actividad:', res);
   
       if (res.ok) {
         const progress = await res.json();
-        console.log('Nueva actividad:', progress);
+        //console.log('Nueva actividad:', progress);
 
         // hay que buscar la nueva actividad pq da lo asociado a progress nms!!
         const snackRes = await fetch(`https://vitalika.duckdns.org/api/v1/snacks/${progress.snack_id}`, {
@@ -259,7 +297,11 @@ export default function ActivityScreen() {
 
       <FeedbackModal
         visible={showFeedback}
-        onSubmit={handleFeedbackSubmit}
+        onSubmit={(ratingId) => {
+          setFeedback(ratingId);
+          setShowFeedback(false);
+          handleFeedbackSubmit(ratingId);
+        }}
         onClose={() => setShowFeedback(false)}
       />
 
@@ -268,6 +310,18 @@ export default function ActivityScreen() {
         onClose={() => setShowChangeActivity(false)}
         onConfirm={handleActivityChange}
       />
+
+      <MoodSurveyModal
+        visible={showMoodModalBeforeFeedback}
+        onSubmit={(mood, energy) => {
+          setMood(mood);
+          setEnergy(energy);
+          setShowMoodModalBeforeFeedback(false);
+          setShowFeedback(true);
+        }}
+        onClose={() => setShowMoodModalBeforeFeedback(false)}
+      />
+
     </View>
   );
 }

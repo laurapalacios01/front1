@@ -105,7 +105,9 @@ export default function MapScreen() {
 
   return (
     <TouchableWithoutFeedback onPress={() => setSelectedActivity(null)}>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView 
+        style={styles.container} 
+        showsVerticalScrollIndicator={false}>
         <LinearGradient
           colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
           style={StyleSheet.absoluteFill}
@@ -158,7 +160,7 @@ export default function MapScreen() {
                         position: 'absolute',
                         left: activity.position?.x || 100,
                         top: activity.position?.y || 100,
-                        zIndex: selectedActivity === activity.id ? 2 : 1,
+                        zIndex: selectedActivity === activity.progress_id ? 2 : 1,
                       },
                     ]}
                   >
@@ -178,7 +180,7 @@ export default function MapScreen() {
                         setSelectedActivity(
                           selectedActivity === activity.progress_id ? null : activity.progress_id
                         );
-                        console.log('ACTIVITIES MAP:', progress.activities);
+                        //console.log('ACTIVITIES MAP:', progress.activities);
 
                       }}
                     />

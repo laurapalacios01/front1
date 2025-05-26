@@ -6,14 +6,16 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 interface MoodSurveyModalProps {
   visible: boolean;
   onClose: () => void;
+  onSubmit: (mood: number, energy: number) => void;
 }
 
-export default function MoodSurveyModal({ visible, onClose }: MoodSurveyModalProps) {
+export function MoodSurveyModal({ visible, onClose, onSubmit }: MoodSurveyModalProps) {
   const [mood, setMood] = useState(2);
   const [energy, setEnergy] = useState(2);
 
   const handleSubmit = () => {
     console.log({ mood, energy });
+    onSubmit(mood, energy);
     onClose(); 
   };
 
@@ -45,7 +47,7 @@ export default function MoodSurveyModal({ visible, onClose }: MoodSurveyModalPro
             <Slider
               style={styles.slider}
               minimumValue={1}
-              maximumValue={3}
+              maximumValue={5}
               step={1}
               value={mood}
               onValueChange={setMood}
@@ -72,7 +74,7 @@ export default function MoodSurveyModal({ visible, onClose }: MoodSurveyModalPro
             <Slider
               style={styles.slider}
               minimumValue={1}
-              maximumValue={3}
+              maximumValue={5}
               step={1}
               value={energy}
               onValueChange={setEnergy}

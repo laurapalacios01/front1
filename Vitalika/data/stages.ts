@@ -11,7 +11,7 @@ export const calculatePositions = () => {
 
   return Array.from({ length: 30 }, (_, index) => ({
     x: centerX + (index % 2 === 0 ? -zigzagOffset : zigzagOffset),
-    y: verticalGap * (index) + 50, // Reversed order for bottom-to-top layout
+    y: verticalGap * (index) + 50, // de arriba para abajo (sino seria 6 - index)
   }));
 };
 
