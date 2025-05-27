@@ -10,8 +10,8 @@ interface MoodSurveyModalProps {
 }
 
 export function MoodSurveyModal({ visible, onClose, onSubmit }: MoodSurveyModalProps) {
-  const [mood, setMood] = useState(2);
-  const [energy, setEnergy] = useState(2);
+  const [mood, setMood] = useState(3);
+  const [energy, setEnergy] = useState(3);
 
   const handleSubmit = () => {
     console.log({ mood, energy });

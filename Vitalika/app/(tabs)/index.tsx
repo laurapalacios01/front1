@@ -153,7 +153,7 @@ export default function MapScreen() {
                 return (
                   <Animated.View
                     key={activity.id}
-                    entering={FadeInDown.delay(activity.id.length * 200)}
+                    entering={FadeInDown}
                     style={[
                       styles.activityContainer,
                       {

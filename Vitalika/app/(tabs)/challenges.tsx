@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { Flame, CircleDollarSign, Droplets, Coffee } from 'lucide-react-native';
 import { useVits } from '@/hooks/useVits';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { streakService } from '../../src/services/streakService';
+import { streakService, StreakProgress } from '../../src/services/streakService';
 
 const challenges = [
   {
@@ -35,11 +35,40 @@ const challenges = [
 export default function ChallengesScreen() {
   const { vits } = useVits();
 
+  const [streak, setStreak] = useState<StreakProgress[]>([]);
+  const [token, setToken] = useState<string>(''); 
+
+
   useEffect(() => {
     const fetchStreak = async () => {
       try {
-        const result = await streakService.ensureProgress();
-        console.log('Respuesta del streak:', result);
+        const progress = await streakService.ensureProgress();
+        setStreak([progress]);
+        console.log('Respuesta del streak:', progress);
+
+        //buscar el streak vigente
+        const detail = await streakService.getStreakById(progress.streak_id);
+  
+        console.log('Detalle del streak:', detail);
+
+        const combined = {
+          ...detail,
+          ...progress, 
+        };
+
+        challenges.unshift({
+          id: detail.id,
+          title: detail.name,
+          description: detail.description,
+          duration: detail.duration,
+          reward: detail.reward,
+          progress: progress.current_streak,
+          type: 'streak',
+          icon: Droplets, 
+          color: '#66ca95', 
+        });
+
+
       } catch (error) {
         console.error('Error al asegurar progreso del streak:', error);
       }

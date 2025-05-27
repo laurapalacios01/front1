@@ -6,6 +6,8 @@ import { useVits } from '@/hooks/useVits';
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { storeService, Product } from '../../src/services/storeService'; 
+import { RedeemConfirmModal } from '@/components/store/RedeemModal';
+
 
 
 const categories = [
@@ -129,10 +131,13 @@ const categories = [
 ];
 
 export default function StoreScreen() {
-  const { vits } = useVits();
+  const { vits, updateVits } = useVits();
   const [rewards, setRewards] = useState<Product[]>([]);
   const [loadingRewards, setLoadingRewards] = useState(true);
   const [token, setToken] = useState<string>(''); 
+  const [selectedReward, setSelectedReward] = useState<{ id: string, name: string, cost: number, type: string, description: string, image_url: string } | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+
 
   useEffect(() => {
     const getToken = async () => {
@@ -161,9 +166,45 @@ export default function StoreScreen() {
   
     loadRewards();
   }, []);
-  
-  
 
+  const handleOpenRedeem = (reward: { id: string, name: string, cost: number, type: string, description: string, image_url: string }) => {
+    setSelectedReward(reward);
+    setShowConfirmModal(true);
+  };
+  
+  const handleConfirmRedeem = async () => {
+    try {
+      if (!selectedReward || !token) return;
+
+      console.log('Canjeando recompensa:', selectedReward);
+      
+      const res = await fetch(`https://vitalika.duckdns.org/api/v1/user_rewards/redeem/${selectedReward.id}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: selectedReward.name,
+          type: selectedReward.type,
+          description: selectedReward.description,
+          cost_in_vits: selectedReward.cost,
+          image_url: selectedReward.image_url || 'https://example.com/recompensa.jpg',
+        }),
+      });
+  
+      if (!res.ok) {
+        throw new Error(`Error actualizando vits: ${res.status}`);
+      }
+
+      console.log('Recompensa canjeada exitosamente:', selectedReward.name);
+  
+      setShowConfirmModal(false);
+    } catch (error) {
+      console.error('Error al canjear recompensa:', error);
+    }
+  };
+  
   return (
     <ScrollView style={styles.container}>
       <LinearGradient
@@ -179,6 +220,58 @@ export default function StoreScreen() {
         <Text style={styles.title}>Tienda de Vits</Text>
         <Text style={styles.subtitle}>Canjea tus vits por increíbles recompensas</Text>
       </View>
+
+      {!loadingRewards && rewards.length > 0 && (
+        <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
+          <Text style={styles.sectionTitle}>Recompensas destacadas</Text>
+
+          {rewards.map((reward, index) => (
+            <Animated.View
+              key={reward.id}
+              entering={FadeInDown.delay(index * 100)}
+              style={styles.itemCard}
+            >
+              <Image
+                source={{ uri: reward.image_url || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg' }}
+                style={styles.itemImage}
+              />
+              <View style={styles.itemContent}>
+                <Text style={styles.itemTitle}>{reward.name}</Text>
+                <Text style={styles.itemDescription}>{reward.description}</Text>
+                <View style={styles.itemFooter}>
+                  <View style={styles.priceTag}>
+                    <CircleDollarSign size={16} color="#d46294" />
+                    <Text style={styles.priceText}>{reward.cost_in_vits}</Text>
+                  </View>
+                  <Pressable
+                    style={[
+                      styles.buyButton,
+                      vits < reward.cost_in_vits && styles.buyButtonDisabled,
+                    ]}
+                    disabled={vits < reward.cost_in_vits}
+                    onPress={() => handleOpenRedeem({ 
+                      id: reward.id, 
+                      name: reward.name, 
+                      cost: reward.cost_in_vits,
+                      type: reward.type,
+                      description: reward.description,
+                      image_url: reward.image_url || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
+                    })}
+                  >
+                    <Text style={[
+                      styles.buyButtonText,
+                      vits < reward.cost_in_vits && styles.buyButtonTextDisabled,
+                    ]}>
+                      Canjear
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+            </Animated.View>
+          ))}
+        </View>
+      )}
+
 
       {categories.map((category, categoryIndex) => (
         <Animated.View
@@ -231,6 +324,15 @@ export default function StoreScreen() {
           </View>
         </Animated.View>
       ))}
+      {selectedReward && (
+        <RedeemConfirmModal
+          visible={showConfirmModal}
+          onClose={() => setShowConfirmModal(false)}
+          onConfirm={handleConfirmRedeem}
+          rewardTitle={selectedReward.name}
+          cost={selectedReward.cost}
+        />
+      )}
     </ScrollView>
   );
 }
@@ -373,4 +475,10 @@ const styles = StyleSheet.create({
   buyButtonTextDisabled: {
     color: '#999999',
   },
+  sectionTitle: {
+    fontSize: 20,
+    fontFamily: 'Poppins-Bold',
+    color: '#4771b7',
+    marginBottom: 12,
+  },  
 });
