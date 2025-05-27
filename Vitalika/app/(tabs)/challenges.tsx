@@ -4,6 +4,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useState, useEffect } from 'react';
 import { Flame, CircleDollarSign, Droplets, Coffee } from 'lucide-react-native';
 import { useVits } from '@/hooks/useVits';
+import { useSnackStreak } from '@/hooks/useSnackStreaks';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakService, StreakProgress } from '../../src/services/streakService';
 
@@ -37,6 +38,8 @@ export default function ChallengesScreen() {
 
   const [streak, setStreak] = useState<StreakProgress[]>([]);
   const [token, setToken] = useState<string>(''); 
+  const { snackStreak } = useSnackStreak() || 0;
+
 
 
   useEffect(() => {
@@ -107,24 +110,30 @@ export default function ChallengesScreen() {
           <Text style={styles.streakTitle}>¡Mantén tu racha!</Text>
         </View>
         <View style={styles.streakInfo}>
-          <Text style={styles.streakDays}>7</Text>
-          <Text style={styles.streakLabel}>días</Text>
+          <Text style={styles.streakDays}>
+          { snackStreak ? snackStreak.toString() : '0' }
+          </Text>
+          <Text style={styles.streakLabel}>
+            {snackStreak === 1 ? 'día' : 'días'}
+          </Text>
         </View>
         <View style={styles.streakProgress}>
+        {snackStreak !== null && (
           <View style={styles.streakDots}>
             {[...Array(7)].map((_, index) => (
               <View
                 key={index}
                 style={[
                   styles.streakDot,
-                  index < 5 && styles.streakDotCompleted,
-                  index === 4 && styles.streakDotCurrent,
+                  index < snackStreak && styles.streakDotCompleted,
+                  index === snackStreak && styles.streakDotCurrent,
                 ]}
               />
             ))}
           </View>
+        )}
           <Text style={styles.streakMessage}>
-            ¡2 días más para un nuevo récord!
+            Llevas {snackStreak} {snackStreak === 1 ? 'día' : 'días'} completando actividades!
           </Text>
         </View>
       </View>

@@ -23,6 +23,7 @@ import { useActivityProgress } from '@/hooks/useActivityProgress';
 import { useVits } from '@/hooks/useVits';
 import { VitsReward } from '@/components/VitsReward';
 import { useRouter } from 'expo-router';
+import { useSnackStreak } from '@/hooks/useSnackStreaks';
 
 const { width } = Dimensions.get('window');
 const CIRCLE_SIZE = 90;
@@ -33,7 +34,7 @@ const positions = calculatePositions();
 export default function MapScreen() {
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const { vits, isAnimating } = useVits();
-  const [streak, setStreak] = useState(7);
+  const { snackStreak } = useSnackStreak();
   const { progress, loading, resetProgress } = useActivityProgress();
   const [showInstructions, setShowInstructions] = useState(false);
   const [showFirstTimeInstructions, setShowFirstTimeInstructions] = useState(false);
@@ -115,7 +116,7 @@ export default function MapScreen() {
         
         <StatsBar 
           vits={vits} 
-          streak={streak} 
+          streak={snackStreak || 0} 
           onHelpPress={() => setShowInstructions(false)} 
           onLogoutPress={async () => {
             try {

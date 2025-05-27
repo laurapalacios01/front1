@@ -9,51 +9,8 @@ import { VitsReward } from '@/components/VitsReward';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
 import { useVits } from '@/hooks/useVits';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { streakService } from '../../src/services/streakService';
 
-const alternativeActivities = {
-  nature: [
-    {
-      id: 'nature-1',
-      title: 'Caminata en el Parque',
-      description: 'Da un paseo tranquilo por el parque más cercano, observando la naturaleza y respirando aire fresco.',
-      image: 'https://images.pexels.com/photos/1174687/pexels-photo-1174687.jpeg',
-    },
-    {
-      id: 'nature-2',
-      title: 'Jardinería Consciente',
-      description: 'Dedica tiempo a cuidar plantas, conectando con la tierra y la naturaleza desde casa.',
-      image: 'https://images.pexels.com/photos/4503751/pexels-photo-4503751.jpeg',
-    },
-  ],
-  self: [
-    {
-      id: 'self-1',
-      title: 'Diario Reflexivo',
-      description: 'Escribe tus pensamientos y sentimientos en un diario, practicando la auto-observación.',
-      image: 'https://images.pexels.com/photos/6357/coffee-desk-notes-workspace.jpg',
-    },
-    {
-      id: 'self-2',
-      title: 'Respiración Consciente',
-      description: 'Practica ejercicios de respiración simples para conectar con tu cuerpo y mente.',
-      image: 'https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg',
-    },
-  ],
-  others: [
-    {
-      id: 'others-1',
-      title: 'Carta de Gratitud',
-      description: 'Escribe una carta expresando gratitud hacia alguien importante en tu vida.',
-      image: 'https://images.pexels.com/photos/1059383/pexels-photo-1059383.jpeg',
-    },
-    {
-      id: 'others-2',
-      title: 'Llamada Significativa',
-      description: 'Conecta con un ser querido a través de una conversación profunda y significativa.',
-      image: 'https://images.pexels.com/photos/7709086/pexels-photo-7709086.jpeg',
-    },
-  ],
-};
 
 export default function ActivityScreen() {
   const router = useRouter();
@@ -164,7 +121,19 @@ export default function ActivityScreen() {
         },
       });
 
-      console.log("Actividad completada:", res);
+      console.log("Actividad completada:", id);
+      
+      // actualizar la racha del snack
+      try {
+        const findSnackStreak = await streakService.createGetSnackStreak(id as string);
+        console.log("tengo/cree este streak:", findSnackStreak);
+
+        const updateSnackStreak = await streakService.updateSnackStreak(id as string);
+        console.log("Snack streak actualizado vía PATCH:", updateSnackStreak);
+
+      } catch (streakError) {
+        console.error("Error al actualizar snack streak:", streakError);
+      }
 
       if (!res.ok) {
         console.error('Error al completar actividad:', res.status);
@@ -225,7 +194,7 @@ export default function ActivityScreen() {
         } else {
           console.error('Error al obtener la nueva actividad:', snackRes.status);
         }
-        //setShowChangeActivity(false);
+        setShowChangeActivity(false);
       } else {
         console.error('Error al cambiar actividad:', res.status);
       }
