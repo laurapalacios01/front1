@@ -2,13 +2,22 @@ import { View, Text, Pressable, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import logo from '../../assets/images/logo.png'; 
+import logo from '../../assets/images/logo.png';
 import { useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-
 export default function AuthHome() {
-  const router = useRouter();  
+  const router = useRouter();
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const token = await AsyncStorage.getItem('token');
+      if (token) {
+        router.replace('/(tabs)');
+      }
+    };
+    checkAuth();
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -16,12 +25,9 @@ export default function AuthHome() {
         colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
         style={StyleSheet.absoluteFill}
       />
-      
+
       <Animated.View entering={FadeInDown.delay(200)} style={styles.logoContainer}>
-        <Image 
-          source={logo}
-          style={styles.logo}
-        />
+        <Image source={logo} style={styles.logo} />
       </Animated.View>
 
       <Animated.View entering={FadeInUp.delay(400)} style={styles.contentContainer}>
@@ -29,15 +35,15 @@ export default function AuthHome() {
         <Text style={styles.subtitle}>Activa tu vitalidad</Text>
 
         <View style={styles.buttonContainer}>
-          <Pressable 
-            style={[styles.button, styles.login]} 
+          <Pressable
+            style={[styles.button, styles.login]}
             onPress={() => router.push('/login')}
           >
             <Text style={[styles.buttonText, styles.loginText]}>Iniciar sesión</Text>
           </Pressable>
 
-          <Pressable 
-            style={[styles.button, styles.register]} 
+          <Pressable
+            style={[styles.button, styles.register]}
             onPress={() => router.push('/register')}
           >
             <Text style={styles.buttonText}>Registrarse</Text>
@@ -47,6 +53,7 @@ export default function AuthHome() {
     </View>
   );
 }
+
 
 const styles = StyleSheet.create({
   container: {
