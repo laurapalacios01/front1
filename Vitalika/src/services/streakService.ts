@@ -56,7 +56,13 @@ export const streakService = {
     });
     console.log('Snack streak actualizado:', response.data);
     return response.data;
-  }
+  },
+
+  markStreakAsCompleted: async () => {
+    const response = await api.patch('/streaks_progress/me/active');
+    console.log('Reto marcado como completado:', response.data);
+    return response.data;
+  }  
   
   
 };

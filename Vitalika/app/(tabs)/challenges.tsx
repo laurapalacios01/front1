@@ -8,83 +8,91 @@ import { useSnackStreak } from '@/hooks/useSnackStreaks';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakService, StreakProgress } from '../../src/services/streakService';
 
-const challenges = [
-  {
-    id: 1,
-    title: 'Water Streak',
-    description: 'Bebe 4 vasos de agua al día durante 5 días',
-    duration: 5,
-    reward: 500,
-    progress: 2,
-    type: 'streak',
-    icon: Droplets,
-    color: '#4771b7',
-  },
-  {
-    id: 2,
-    title: 'Breakfast Streak',
-    description: 'Desayuna saludable durante 3 días',
-    duration: 3,
-    reward: 300,
-    progress: 1,
-    type: 'streak',
-    icon: Coffee,
-    color: '#d46294',
-  },
-];
-
 export default function ChallengesScreen() {
+  const [challenges, setChallenges] = useState([
+    {
+      id: 1,
+      title: 'Water Streak',
+      description: 'Bebe 4 vasos de agua al día durante 5 días',
+      duration: 5,
+      reward: 500,
+      progress: 2,
+      type: 'streak',
+      icon: Droplets,
+      color: '#4771b7',
+    },
+    {
+      id: 2,
+      title: 'Breakfast Streak',
+      description: 'Desayuna saludable durante 3 días',
+      duration: 3,
+      reward: 300,
+      progress: 1,
+      type: 'streak',
+      icon: Coffee,
+      color: '#d46294',
+    },
+  ]);
+  
+  
   const { vits } = useVits();
 
   const [streak, setStreak] = useState<StreakProgress[]>([]);
   const [token, setToken] = useState<string>(''); 
   const { snackStreak } = useSnackStreak() || 0;
 
+  const fetchStreak = async () => {
+    try {
+      const progress = await streakService.ensureProgress();
+      setStreak([progress]);
+      console.log('Respuesta del streak:', progress);
 
+      //buscar el streak vigente
+      const detail = await streakService.getStreakById(progress.streak_id);
 
-  useEffect(() => {
-    const fetchStreak = async () => {
-      try {
-        const progress = await streakService.ensureProgress();
-        setStreak([progress]);
-        console.log('Respuesta del streak:', progress);
+      console.log('Detalle del streak:', detail);
 
-        //buscar el streak vigente
-        const detail = await streakService.getStreakById(progress.streak_id);
-  
-        console.log('Detalle del streak:', detail);
-
-        const combined = {
-          ...detail,
-          ...progress, 
-        };
-
-        challenges.unshift({
+      setChallenges([
+        {
           id: detail.id,
           title: detail.name,
           description: detail.description,
-          duration: detail.duration,
-          reward: detail.reward,
+          duration: detail.duration_min,
+          reward: detail.vits,
           progress: progress.current_streak,
           type: 'streak',
-          icon: Droplets, 
-          color: '#66ca95', 
-        });
+          icon: Droplets,
+          color: '#66ca95',
+        },
+      ]);
+    } catch (error) {
+      console.error('Error al asegurar progreso del streak:', error);
+    }
+  };
 
-
-      } catch (error) {
-        console.error('Error al asegurar progreso del streak:', error);
-      }
-    };
-  
+  useEffect(() => {
     fetchStreak();
   }, []);
   
-
-
+  const handleCompleteStreak = async () => {
+    try {
+      const updated = await streakService.markStreakAsCompleted();
+      console.log('Actualización del progreso de streak:', updated);
+  
+      // Si quieres refrescar los datos:
+      await fetchStreak();
+  
+    } catch (error) {
+      console.error('Error al marcar el streak como completado:', error);
+    }
+  };
+  
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView 
+      style={styles.container}
+      contentContainerStyle={{ flexGrow: 1}}
+    >
       <LinearGradient
         colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
         style={StyleSheet.absoluteFill}
@@ -189,8 +197,12 @@ export default function ChallengesScreen() {
                 styles.actionButton,
                 { backgroundColor: challenge.color },
               ]}
+              onPress={() => {
+                handleCompleteStreak();
+                console.log(`Ver detalles del reto: ${challenge.title}`);
+              }}
             >
-              <Text style={styles.actionButtonText}>Ver Detalles</Text>
+              <Text style={styles.actionButtonText}>Completé el reto!</Text>
             </Pressable>
           </Animated.View>
         ))}

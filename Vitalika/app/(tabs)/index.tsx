@@ -108,7 +108,9 @@ export default function MapScreen() {
     <TouchableWithoutFeedback onPress={() => setSelectedActivity(null)}>
       <ScrollView 
         style={styles.container} 
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
+
         <LinearGradient
           colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
           style={StyleSheet.absoluteFill}
