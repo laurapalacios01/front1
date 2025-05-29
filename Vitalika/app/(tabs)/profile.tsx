@@ -347,6 +347,23 @@ export default function EditProfile() {
             <Pressable style={styles.button} onPress={handleSaveProfile}>
                 <Text style={styles.buttonText}>Guardar cambios</Text>
             </Pressable>
+            
+            <Pressable
+                style={[styles.button, styles.logoutButton]}
+                onPress={async () => {
+                    try {
+                        await AsyncStorage.removeItem('token');
+                        alert('Sesión cerrada exitosamente');
+                        router.replace('/(auth)');
+                    } catch (error) {
+                        console.error('Error al cerrar sesión:', error);
+                        alert('No se pudo cerrar sesión. Inténtalo nuevamente.');
+                    }
+                }}
+            >
+                <Text style={styles.buttonText}>Cerrar sesión</Text>
+            </Pressable>
+
 
             <Pressable style={styles.deleteButton} onPress={() => setShowDeleteModal(true)}>
                 <Text style={styles.buttonText}>Eliminar cuenta</Text>
@@ -611,5 +628,11 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.1,
         shadowRadius: 4,
     },      
+    logoutButton: {
+        backgroundColor: '#f4b400',
+        marginTop: 0,
+        marginBottom: 0,
+    },
+
     
 });
