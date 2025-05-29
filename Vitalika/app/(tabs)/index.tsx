@@ -132,15 +132,6 @@ export default function MapScreen() {
         <StatsBar 
           vits={vits} 
           streak={snackStreak || 0} 
-          onLogoutPress={async () => {
-            try {
-              await AsyncStorage.removeItem('token'); 
-              router.replace('/(auth)');
-            } catch (error) {
-              console.error('Error al cerrar sesión:', error);
-              alert('No se pudo cerrar sesión. Inténtalo nuevamente.');
-            }
-          }}
         />
         <View style={styles.stageContainer}>
         </View>
@@ -291,8 +282,8 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 100,
-    backgroundColor: '#ffffff', // o el fondo gradiente que quieras, pero no transparente
-    paddingTop: 50, // margen para status bar si es necesario
+    backgroundColor: '#ffffff', 
+    paddingTop: 50, 
     paddingHorizontal: 16,
     paddingBottom: 16,
     elevation: 10, // para Android
