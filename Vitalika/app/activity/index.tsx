@@ -189,11 +189,15 @@ export default function ActivityScreen() {
             description: snack.description,
             category: snack.area,
             duration: snack.duration,
-            icon: 'https://images.pexels.com/photos/6357/coffee-desk-notes-workspace.jpg',
+            icon: snack.icon
+              ? `https://vitalika.duckdns.org/api/v1/utils/get-image?filename=${icon}&folder=Snacks-assets`
+              : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
             completed: progress.completed,
             visibility: progress.visibility,
             //cambiar por imagen del snack
           });
+          console.log('Nueva actividad establecida:', currentActivity);
+          loadProgress()
         } else {
           console.error('Error al obtener la nueva actividad:', snackRes.status);
         }
