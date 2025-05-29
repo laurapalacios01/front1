@@ -37,7 +37,9 @@ export default function ActivityScreen() {
     description,
     area,
     duration,
-    icon: 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
+    icon: icon
+      ? `https://vitalika.duckdns.org/api/v1/utils/get-image?filename=${icon}&folder=Snacks-assets`
+      : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
   });
   
 
