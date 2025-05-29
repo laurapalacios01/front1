@@ -8,7 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Lock, CircleCheck as CheckCircle2, RefreshCw } from 'lucide-react-native';
@@ -36,15 +36,16 @@ export default function MapScreen() {
   const { vits, isAnimating } = useVits();
   const { snackStreak } = useSnackStreak();
   const { progress, loading, resetProgress } = useActivityProgress();
-  const [showInstructions, setShowInstructions] = useState(false);
-  const [showFirstTimeInstructions, setShowFirstTimeInstructions] = useState(false);
   const router = useRouter();
+  const scrollRef = useRef<ScrollView>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
 
-  useEffect(() => {
+
+  /*useEffect(() => {
     checkFirstTime();
-  }, []);
+  }, []);*/
 
-  const checkFirstTime = async () => {
+  /*const checkFirstTime = async () => {
     try {
       const hasSeenInstructions = await AsyncStorage.getItem('hasSeenInstructions');
       if (!hasSeenInstructions) {
@@ -53,22 +54,37 @@ export default function MapScreen() {
     } catch (error) {
       console.error('Error checking first time status:', error);
     }
-  };
+  };*/
 
-  const handleFirstTimeClose = async () => {
+  /*const handleFirstTimeClose = async () => {
     try {
       await AsyncStorage.setItem('hasSeenInstructions', 'true');
       setShowFirstTimeInstructions(false);
     } catch (error) {
       console.error('Error saving instructions status:', error);
     }
-  };
+  };*/
 
   const getActivityStatus = (activity: any) => {
     if (activity.completed) return 'completed';
     if (activity.visibility) return 'active';
     return 'locked';
   };
+  
+  useEffect(() => {
+    if (!loading && progress.activities.length > 0 && scrollRef.current) {
+      const activeActivity = progress.activities.find(
+        (a) => getActivityStatus(a) === 'active'
+      );
+      if (activeActivity) {
+        const offsetY = (activeActivity.position?.y || 0) - headerHeight - 40; // pequeño margen visual
+        scrollRef.current.scrollTo({
+          y: offsetY > 0 ? offsetY : 0,
+          animated: true,
+        });
+      }
+    }
+  }, [loading, progress, headerHeight]);  
   
 
   const renderPaths = (activities: any[]) => {
@@ -106,20 +122,16 @@ export default function MapScreen() {
 
   return (
     <TouchableWithoutFeedback onPress={() => setSelectedActivity(null)}>
-      <ScrollView 
-        style={styles.container} 
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={{ flex: 1}}>
 
         <LinearGradient
           colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
           style={StyleSheet.absoluteFill}
         />
-        
+  
         <StatsBar 
           vits={vits} 
           streak={snackStreak || 0} 
-          onHelpPress={() => setShowInstructions(false)} 
           onLogoutPress={async () => {
             try {
               await AsyncStorage.removeItem('token'); 
@@ -130,32 +142,33 @@ export default function MapScreen() {
             }
           }}
         />
-
-        {isAnimating && (
-          <VitsReward amount={50} onComplete={() => {}} />
-        )}
-
         <View style={styles.stageContainer}>
-          <View style={[styles.stageHeader, { backgroundColor: '#3f61a6' }]}>
-            <Text style={styles.stageTitle}>Etapa 1: Conexión</Text>
-          </View>
-
-          <View style={styles.mapContainer}>
-            <Svg style={StyleSheet.absoluteFill} height={STAGE_HEIGHT}>
-              {renderPaths(progress.activities)}
-            </Svg>
-
-            {progress.activities
-              .map((activity) => {
+        </View>
+  
+        <ScrollView
+          ref={scrollRef}
+          style={styles.container}
+          showsVerticalScrollIndicator={false}
+        >
+          {isAnimating && (
+            <VitsReward amount={50} onComplete={() => {}} />
+          )}
+  
+          <View style={styles.stageContainer}>
+            <View style={styles.mapContainer}>
+              <Svg style={StyleSheet.absoluteFill} height={STAGE_HEIGHT}>
+                {renderPaths(progress.activities)}
+              </Svg>
+  
+              {progress.activities.map((activity) => {
                 const activityStatus = getActivityStatus(activity);
                 const colorSet = getCategoryColor(activity.category, activityStatus);
                 const isActive = activityStatus === 'active';
                 const isCompleted = activityStatus === 'completed';
-
-
+  
                 return (
                   <Animated.View
-                    key={activity.id}
+                    key={activity.progress_id}
                     entering={FadeInDown}
                     style={[
                       styles.activityContainer,
@@ -173,44 +186,36 @@ export default function MapScreen() {
                       </View>
                     )}
                     <ActivityButton
-                      activity={{
-                        ...activity,
-                      }}
+                      activity={{ ...activity }}
                       isActive={isActive}
                       colorSet={colorSet}
                       onPress={() => {
-
                         setSelectedActivity(
                           selectedActivity === activity.progress_id ? null : activity.progress_id
                         );
-                        //console.log('ACTIVITIES MAP:', progress.activities);
-
                       }}
                     />
-
                     {selectedActivity === activity.progress_id && (
                       <ActivityTooltip
-                        activity={{
-                          ...activity,
-                        }}
+                        activity={{ ...activity }}
                         getDifficultyColor={getDifficultyColor}
                       />
                     )}
                   </Animated.View>
                 );
               })}
+            </View>
           </View>
-        </View>
-
-      </ScrollView>
+        </ScrollView>
+      </View>
     </TouchableWithoutFeedback>
   );
-}
+}  
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: 'transparent',
   },
   resetButton: {
     position: 'absolute',
@@ -239,6 +244,7 @@ const styles = StyleSheet.create({
     marginTop: 120,
   },
   stageHeader: {
+    position: 'absolute',
     margin: 24,
     padding: 16,
     borderRadius: 16,
@@ -252,6 +258,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   stageTitle: {
+    position: 'absolute',
     fontSize: 24,
     fontFamily: 'Poppins-Bold',
     color: '#ffffff',
@@ -278,4 +285,21 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 4,
   },
+  fixedHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
+    backgroundColor: '#ffffff', // o el fondo gradiente que quieras, pero no transparente
+    paddingTop: 50, // margen para status bar si es necesario
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    elevation: 10, // para Android
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  
 });

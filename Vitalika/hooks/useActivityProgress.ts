@@ -26,10 +26,11 @@ export interface SnackDetail {
   visibility: boolean;
   position: { x: number; y: number };
   last_one: boolean;
+  icon: string;
 }
 
 export interface ActivityProgress {
-  completedActivities: string[]; // snack_id[]
+  completedActivities: string[]; 
   currentActivityId: string | null;
   activities: SnackDetail[];
 }
@@ -113,13 +114,14 @@ export function useActivityProgress() {
             progress_id: p.id,
             title: snack.name,
             description: snack.description,
-            duration: snack.duration,
+            duration: snack.duration_min,
             difficulty: snack.difficulty,
             category: snack.category,
             completed: p.completed,
             visibility: p.visibility,
             position: p.position,
             last_one: p.last_one,
+            icon: snack.icon, 
           };
         })
       );

@@ -35,7 +35,7 @@ export default function ChallengesScreen() {
   ]);
   
   
-  const { vits } = useVits();
+  const { vits, fetchTokenAndVits } = useVits();
 
   const [streak, setStreak] = useState<StreakProgress[]>([]);
   const [token, setToken] = useState<string>(''); 
@@ -81,6 +81,7 @@ export default function ChallengesScreen() {
   
       // Si quieres refrescar los datos:
       await fetchStreak();
+      await fetchTokenAndVits();
   
     } catch (error) {
       console.error('Error al marcar el streak como completado:', error);

@@ -8,16 +8,15 @@ export function useVits() {
   const [isAnimating, setIsAnimating] = useState(false);
   const [token, setToken] = useState<string | null>(null);
 
+  const fetchTokenAndVits = async () => {
+    const storedToken = await AsyncStorage.getItem('token');
+    setToken(storedToken);
+    if (storedToken) {
+      await fetchVitsFromBackend(storedToken);
+    }
+  };
 
   useEffect(() => {
-    const fetchTokenAndVits = async () => {
-      const storedToken = await AsyncStorage.getItem('token');
-      setToken(storedToken);
-      if (storedToken) {
-        await fetchVitsFromBackend(storedToken);
-      }
-    };
-
     fetchTokenAndVits();
   }, []);
 
@@ -81,5 +80,6 @@ export function useVits() {
     updateVits,
     addVits,
     lessVits,
+    fetchTokenAndVits,
   };
 }
