@@ -4,21 +4,13 @@ import { CircleDollarSign, Flame, CircleHelp as HelpCircle } from 'lucide-react-
 interface StatsBarProps {
   vits: number;
   streak: number;
-  onHelpPress: () => void;
   onLogoutPress?: () => void;
 }
 
-export function StatsBar({ vits, streak, onHelpPress, onLogoutPress }: StatsBarProps) {
+export function StatsBar({ vits, streak, onLogoutPress }: StatsBarProps) {
   return (
     <View style={styles.topBar}>
-      {/* Botón alineado a la derecha arriba */}
-      {onLogoutPress && (
-        <Pressable style={styles.logoutButton} onPress={onLogoutPress}>
-          <Text style={styles.logoutText}>Cerrar sesión</Text>
-        </Pressable>
-      )}
 
-      {/* Grupo centrado */}
       <View style={styles.statsContainer}>
         <View style={styles.vitsCounter}>
           <CircleDollarSign size={24} color="#d46294" />
@@ -30,9 +22,11 @@ export function StatsBar({ vits, streak, onHelpPress, onLogoutPress }: StatsBarP
           <Text style={styles.streakText}>{streak}</Text>
         </View>
 
-        <Pressable style={styles.helpButton} onPress={onHelpPress}>
-          <HelpCircle size={24} color="#4771b7" />
+        {onLogoutPress && (
+        <Pressable style={styles.logoutButton} onPress={onLogoutPress}>
+          <Text style={styles.logoutText}>Cerrar sesión</Text>
         </Pressable>
+        )}
       </View>
     </View>
   );
@@ -111,9 +105,6 @@ const styles = StyleSheet.create({
     color: '#ff9500',
   },
   logoutButton: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
     backgroundColor: '#ff4444',
     paddingHorizontal: 16,
     paddingVertical: 8,

@@ -8,7 +8,8 @@ export function useSnackStreak() {
   const refresh = async () => {
     try {
       const data = await streakService.getActiveSnackStreak();
-      setStreak(data.current_streak);
+      const streak = data?.current_streak ?? 0;
+      setStreak(streak);
     } catch (err) {
       console.error('Error loading streak:', err);
       setStreak(0);

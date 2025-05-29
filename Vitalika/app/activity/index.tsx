@@ -37,8 +37,7 @@ export default function ActivityScreen() {
     description,
     area,
     duration,
-    icon,
-    image: 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
+    icon: 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
   });
   
 
@@ -143,6 +142,8 @@ export default function ActivityScreen() {
       console.error('Error al completar actividad:', error);
     }
 
+    console.log( "icon de la actividad:", currentActivity.icon);
+
     setTimeout(() => {
       router.replace('/(tabs)');
     }, 2000);
@@ -220,7 +221,7 @@ export default function ActivityScreen() {
 
       <View style={styles.imageContainer}>
         <Image
-          source={{ uri: currentActivity.image }}
+          source={{ uri: currentActivity.icon }}
           style={styles.image}
           resizeMode="cover"
         />
