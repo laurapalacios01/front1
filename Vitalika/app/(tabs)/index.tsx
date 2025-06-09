@@ -8,12 +8,12 @@ import {
   Pressable,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Lock, CircleCheck as CheckCircle2, RefreshCw } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { stages, calculatePositions } from '@/data/stages';
+import { calculatePositions } from '@/data/stages';
 import { ActivityButton } from '@/components/map/ActivityButton';
 import { ActivityTooltip } from '@/components/map/ActivityTooltip';
 import { StatsBar } from '@/components/map/StatsBar';
@@ -22,6 +22,8 @@ import { getCategoryColor, getDifficultyColor } from '@/utils/colors';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
 import { useVits } from '@/hooks/useVits';
 import { VitsReward } from '@/components/VitsReward';
+import { useRouter } from 'expo-router';
+import { useSnackStreak } from '@/hooks/useSnackStreaks';
 
 const { width } = Dimensions.get('window');
 const CIRCLE_SIZE = 90;
@@ -30,18 +32,20 @@ const STAGE_HEIGHT = 800;
 const positions = calculatePositions();
 
 export default function MapScreen() {
-  const [selectedActivity, setSelectedActivity] = useState<number | null>(null);
+  const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const { vits, isAnimating } = useVits();
-  const [streak, setStreak] = useState(7);
+  const { snackStreak } = useSnackStreak();
   const { progress, loading, resetProgress } = useActivityProgress();
-  const [showInstructions, setShowInstructions] = useState(false);
-  const [showFirstTimeInstructions, setShowFirstTimeInstructions] = useState(false);
+  const router = useRouter();
+  const scrollRef = useRef<ScrollView>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
 
-  useEffect(() => {
+
+  /*useEffect(() => {
     checkFirstTime();
-  }, []);
+  }, []);*/
 
-  const checkFirstTime = async () => {
+  /*const checkFirstTime = async () => {
     try {
       const hasSeenInstructions = await AsyncStorage.getItem('hasSeenInstructions');
       if (!hasSeenInstructions) {
@@ -50,28 +54,40 @@ export default function MapScreen() {
     } catch (error) {
       console.error('Error checking first time status:', error);
     }
-  };
+  };*/
 
-  const handleFirstTimeClose = async () => {
+  /*const handleFirstTimeClose = async () => {
     try {
       await AsyncStorage.setItem('hasSeenInstructions', 'true');
       setShowFirstTimeInstructions(false);
     } catch (error) {
       console.error('Error saving instructions status:', error);
     }
-  };
+  };*/
 
   const getActivityStatus = (activity: any) => {
-    if (progress.completedActivities.includes(activity.id)) {
-      return 'completed';
-    }
-    if (activity.id === progress.currentActivityId) {
-      return 'active';
-    }
+    if (activity.completed) return 'completed';
+    if (activity.visibility) return 'active';
     return 'locked';
   };
+  
+  useEffect(() => {
+    if (!loading && progress.activities.length > 0 && scrollRef.current) {
+      const activeActivity = progress.activities.find(
+        (a) => getActivityStatus(a) === 'active'
+      );
+      if (activeActivity) {
+        const offsetY = (activeActivity.position?.y || 0) - headerHeight - 40; // pequeño margen visual
+        scrollRef.current.scrollTo({
+          y: offsetY > 0 ? offsetY : 0,
+          animated: true,
+        });
+      }
+    }
+  }, [loading, progress, headerHeight]);  
+  
 
-  const renderPaths = (activities: typeof stages[0]['activities']) => {
+  const renderPaths = (activities: any[]) => {
     return activities.slice(0, -1).map((activity, index) => {
       const nextActivity = activities[index + 1];
       const activityStatus = getActivityStatus(activity);
@@ -103,78 +119,55 @@ export default function MapScreen() {
     return null;
   }
 
+
   return (
     <TouchableWithoutFeedback onPress={() => setSelectedActivity(null)}>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      <View style={{ flex: 1}}>
+
         <LinearGradient
           colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
           style={StyleSheet.absoluteFill}
         />
-        
+  
         <StatsBar 
           vits={vits} 
-          streak={streak} 
-          onHelpPress={() => setShowInstructions(true)} 
+          streak={snackStreak || 0} 
         />
-
-        <InstructionsModal 
-          visible={showFirstTimeInstructions} 
-          onClose={handleFirstTimeClose}
-          isFirstTime={true}
-        />
-
-        <InstructionsModal 
-          visible={showInstructions} 
-          onClose={() => setShowInstructions(false)}
-          isFirstTime={false}
-        />
-
-        <Pressable 
-          style={styles.resetButton}
-          onPress={resetProgress}
+        <View style={styles.stageContainer}>
+        </View>
+  
+        <ScrollView
+          ref={scrollRef}
+          style={styles.container}
+          showsVerticalScrollIndicator={false}
         >
-          <RefreshCw size={20} color="#ffffff" />
-          <Text style={styles.resetButtonText}>Reiniciar Progreso</Text>
-        </Pressable>
-
-        {isAnimating && (
-          <VitsReward amount={50} onComplete={() => {}} />
-        )}
-
-        {stages.map((stage) => (
-          <View key={stage.id} style={styles.stageContainer}>
-            <View style={[
-              styles.stageHeader,
-              { backgroundColor: stage.color }
-            ]}>
-              <Text style={styles.stageTitle}>Etapa {stage.id}: {stage.name}</Text>
-              {stage.status === 'locked' && (
-                <Lock size={24} color="#ffffff" />
-              )}
-            </View>
-
+          {isAnimating && (
+            <VitsReward amount={50} onComplete={() => {}} />
+          )}
+  
+          <View style={styles.stageContainer}>
             <View style={styles.mapContainer}>
-              <Svg style={StyleSheet.absoluteFill} height={STAGE_HEIGHT + 400}>
-                {renderPaths(stage.activities)}
+              <Svg style={StyleSheet.absoluteFill} height={STAGE_HEIGHT}>
+                {renderPaths(progress.activities)}
               </Svg>
-
-              {stage.activities.map((activity) => {
+  
+              {progress.activities.map((activity) => {
                 const activityStatus = getActivityStatus(activity);
                 const colorSet = getCategoryColor(activity.category, activityStatus);
                 const isActive = activityStatus === 'active';
                 const isCompleted = activityStatus === 'completed';
-
+  
                 return (
                   <Animated.View
-                    key={activity.id}
-                    entering={FadeInDown.delay(activity.id * 200)}
+                    key={activity.progress_id}
+                    entering={FadeInDown}
                     style={[
                       styles.activityContainer,
                       {
                         position: 'absolute',
-                        left: activity.position.x,
-                        top: activity.position.y,
-                        zIndex: selectedActivity === activity.id ? 2 : 1,
+                        left: activity.position?.x || 100,
+                        top: activity.position?.y || 100,
+                        zIndex: selectedActivity === activity.progress_id ? 2 : 1,
                       },
                     ]}
                   >
@@ -184,27 +177,18 @@ export default function MapScreen() {
                       </View>
                     )}
                     <ActivityButton
-                      activity={{
-                        ...activity,
-                        status: activityStatus,
-                      }}
+                      activity={{ ...activity }}
                       isActive={isActive}
                       colorSet={colorSet}
                       onPress={() => {
-                        if (stage.status !== 'locked' && activityStatus !== 'locked') {
-                          setSelectedActivity(
-                            selectedActivity === activity.id ? null : activity.id
-                          );
-                        }
+                        setSelectedActivity(
+                          selectedActivity === activity.progress_id ? null : activity.progress_id
+                        );
                       }}
                     />
-
-                    {selectedActivity === activity.id && (
+                    {selectedActivity === activity.progress_id && (
                       <ActivityTooltip
-                        activity={{
-                          ...activity,
-                          status: activityStatus,
-                        }}
+                        activity={{ ...activity }}
                         getDifficultyColor={getDifficultyColor}
                       />
                     )}
@@ -213,16 +197,16 @@ export default function MapScreen() {
               })}
             </View>
           </View>
-        ))}
-      </ScrollView>
+        </ScrollView>
+      </View>
     </TouchableWithoutFeedback>
   );
-}
+}  
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: 'transparent',
   },
   resetButton: {
     position: 'absolute',
@@ -251,6 +235,7 @@ const styles = StyleSheet.create({
     marginTop: 120,
   },
   stageHeader: {
+    position: 'absolute',
     margin: 24,
     padding: 16,
     borderRadius: 16,
@@ -264,6 +249,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   stageTitle: {
+    position: 'absolute',
     fontSize: 24,
     fontFamily: 'Poppins-Bold',
     color: '#ffffff',
@@ -290,4 +276,21 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.15,
     shadowRadius: 4,
   },
+  fixedHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 100,
+    backgroundColor: '#ffffff', 
+    paddingTop: 50, 
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    elevation: 10, // para Android
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+  
 });

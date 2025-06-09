@@ -6,7 +6,7 @@ import Animated, {
   withSequence,
   withTiming
 } from 'react-native-reanimated';
-import { Award, Lock } from 'lucide-react-native';
+import { Play, Lock, Target, CheckCircle2, Medal } from 'lucide-react-native';
 
 const CIRCLE_SIZE = 90;
 
@@ -29,16 +29,20 @@ export function ActivityButton({ activity, isActive, colorSet, onPress }: Activi
   }));
 
   const renderIcon = () => {
-    if (activity.category === 'final') {
-      return <Award size={40} color={activity.status === 'locked' ? '#b7b7b7' : '#ffffff'} />;
+    if (activity.visibility === true && activity.completed === true) {
+      return <Medal size={40} color={activity.visibility === true ? '#ffffff': '#b7b7b7'} />;
+    }
+
+    if (activity.visibility === true && activity.completed === false) {
+      return <Play size={40} color={activity.visibility === !true ? '#b7b7b7' : '#ffffff'} />;
     }
     
-    if (activity.status === 'locked' || !activity.icon) {
+    if (activity.completed === false || !activity.icon) {
       return <Lock size={40} color="#b7b7b7" />;
     }
 
     const IconComponent = activity.icon;
-    return <IconComponent size={40} color={activity.status === 'locked' ? '#b7b7b7' : '#ffffff'} />;
+    return <IconComponent size={40} color={activity.completed === false ? '#b7b7b7' : '#ffffff'} />;
   };
 
   return (
@@ -51,6 +55,7 @@ export function ActivityButton({ activity, isActive, colorSet, onPress }: Activi
       
       <Pressable
         onPressIn={() => {
+          if (activity.visibility === false) return; 
           scale.value = withSpring(0.9, { 
             mass: 0.5,
             damping: 12,
@@ -63,6 +68,7 @@ export function ActivityButton({ activity, isActive, colorSet, onPress }: Activi
           );
         }}
         onPressOut={() => {
+          if (activity.visibility === false) return; 
           scale.value = withSpring(1, {
             mass: 0.5,
             damping: 12,

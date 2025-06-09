@@ -9,9 +9,9 @@ export const calculatePositions = () => {
   const verticalGap = 140;
   const zigzagOffset = 40;
 
-  return Array.from({ length: 7 }, (_, index) => ({
+  return Array.from({ length: 30 }, (_, index) => ({
     x: centerX + (index % 2 === 0 ? -zigzagOffset : zigzagOffset),
-    y: verticalGap * (6 - index) + 50, // Reversed order for bottom-to-top layout
+    y: verticalGap * (index) + 50, // de arriba para abajo (sino seria 6 - index)
   }));
 };
 

@@ -4,126 +4,212 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { CircleCheck as CheckCircle2, RefreshCcw } from 'lucide-react-native';
 import { FeedbackModal } from '../../components/activity/FeedbackModal';
 import { ChangeActivityModal } from '../../components/activity/ChangeActivityModal';
+import { MoodSurveyModal } from '../../components/activity/PollModal';
 import { VitsReward } from '@/components/VitsReward';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
 import { useVits } from '@/hooks/useVits';
-import { stages } from '@/data/stages';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { streakService } from '../../src/services/streakService';
 
-const alternativeActivities = {
-  nature: [
-    {
-      id: 'nature-1',
-      title: 'Caminata en el Parque',
-      description: 'Da un paseo tranquilo por el parque más cercano, observando la naturaleza y respirando aire fresco.',
-      image: 'https://images.pexels.com/photos/1174687/pexels-photo-1174687.jpeg',
-    },
-    {
-      id: 'nature-2',
-      title: 'Jardinería Consciente',
-      description: 'Dedica tiempo a cuidar plantas, conectando con la tierra y la naturaleza desde casa.',
-      image: 'https://images.pexels.com/photos/4503751/pexels-photo-4503751.jpeg',
-    },
-  ],
-  self: [
-    {
-      id: 'self-1',
-      title: 'Diario Reflexivo',
-      description: 'Escribe tus pensamientos y sentimientos en un diario, practicando la auto-observación.',
-      image: 'https://images.pexels.com/photos/6357/coffee-desk-notes-workspace.jpg',
-    },
-    {
-      id: 'self-2',
-      title: 'Respiración Consciente',
-      description: 'Practica ejercicios de respiración simples para conectar con tu cuerpo y mente.',
-      image: 'https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg',
-    },
-  ],
-  others: [
-    {
-      id: 'others-1',
-      title: 'Carta de Gratitud',
-      description: 'Escribe una carta expresando gratitud hacia alguien importante en tu vida.',
-      image: 'https://images.pexels.com/photos/1059383/pexels-photo-1059383.jpeg',
-    },
-    {
-      id: 'others-2',
-      title: 'Llamada Significativa',
-      description: 'Conecta con un ser querido a través de una conversación profunda y significativa.',
-      image: 'https://images.pexels.com/photos/7709086/pexels-photo-7709086.jpeg',
-    },
-  ],
-};
 
 export default function ActivityScreen() {
   const router = useRouter();
-  const { id } = useLocalSearchParams();
+  const { id, progress_id, name, description, area, duration, icon, last_one } = useLocalSearchParams();
+
   const [activityCompleted, setActivityCompleted] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
   const [showChangeActivity, setShowChangeActivity] = useState(false);
-  const [currentActivity, setCurrentActivity] = useState<any>(null);
-  const { completeActivity } = useActivityProgress();
   const { addVits } = useVits();
   const [showReward, setShowReward] = useState(false);
+  const [showMoodModalBeforeFeedback, setShowMoodModalBeforeFeedback] = useState(false);
 
-  const activityId = Number(id);
-  const originalActivity = stages[0].activities.find(a => a.id === activityId);
-  const nextActivity = stages[0].activities.find(a => a.id === activityId + 1);
+  const { loadProgress } = useActivityProgress();
 
-  useEffect(() => {
-    if (originalActivity) {
-      setCurrentActivity({
-        ...originalActivity,
-        image: 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
-      });
-    }
-  }, [originalActivity]);
+  const [energy, setEnergy] = useState<number | null>(null);
+  const [mood, setMood] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<number | null>(null);
+
+  
+  const [currentActivity, setCurrentActivity] = useState<any>({
+    id,
+    progress_id,
+    title: name,
+    description,
+    area,
+    duration,
+    icon: icon
+      ? `https://vitalika.duckdns.org/api/v1/utils/get-image?filename=${icon}&folder=Snacks-assets`
+      : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
+  });
+  
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setActivityCompleted(true);
-    }, 10000);
+    }, 100);
 
     return () => clearTimeout(timer);
   }, []);
 
   const handleComplete = () => {
-    setShowFeedback(true);
+    setShowMoodModalBeforeFeedback(true);
   };
 
-  const handleFeedbackSubmit = async () => {
+  const handlePreFeedbackMoodSubmit = () => {
+    setShowMoodModalBeforeFeedback(false);
+    setShowFeedback(true);
+  };
+  
+
+  const handleFeedbackSubmit = async (feedback: number) => {
+    const token = await AsyncStorage.getItem('token');
+    console.log("token", token);
+
     setShowFeedback(false);
     setShowReward(true);
-    addVits(50);
+    //addVits(50);
+  
+    // Espera animación y vuelve al tab
+    try {
+      console.log("feedback", feedback, "energy", energy, "mood", mood);
+      if (feedback !== null || energy !== null || mood !== null) {
+        const resEval = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/evaluate`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            evaluation: feedback,
+            user_energy: energy,
+            user_mood: mood,
+          }),
+        });
     
-    // Wait for the reward animation to complete before navigating
-    setTimeout(async () => {
-      if (nextActivity) {
-        await completeActivity(activityId, nextActivity.id);
+        if (!resEval.ok) {
+          console.error('Error al enviar evaluación:', resEval.status);
+        }
+        console.log('Evaluación enviada con éxito:', resEval);
       }
+      
+
+
+      // ACA revisar si hay que crear más actividades
+      if (last_one === 'true') {
+
+        console.log("Última actividad completada. Generando nuevas...");
+      
+        const resRecom = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/recommendation/${progress_id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+      
+        if (resRecom.ok) {
+          console.log("Nuevas actividades generadas con éxito.");
+          await loadProgress()
+        } else {
+          console.error("Error al generar nuevas actividades:", resRecom.status);
+        }
+      }
+
+      console.log("Completando actividad...", progress_id);
+      const res = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/complete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      console.log("Actividad completada:", id);
+      
+      // actualizar la racha del snack
+      try {
+        const findSnackStreak = await streakService.createGetSnackStreak(id as string);
+        console.log("tengo/cree este streak:", findSnackStreak);
+
+        const updateSnackStreak = await streakService.updateSnackStreak(id as string);
+        console.log("Snack streak actualizado vía PATCH:", updateSnackStreak);
+
+      } catch (streakError) {
+        console.error("Error al actualizar snack streak:", streakError);
+      }
+
+      if (!res.ok) {
+        console.error('Error al completar actividad:', res.status);
+        return;
+      }
+    } catch (error) {
+      console.error('Error al completar actividad:', error);
+    }
+
+    console.log( "icon de la actividad:", currentActivity.icon);
+
+    setTimeout(() => {
       router.replace('/(tabs)');
-    }, 2000); // Match this with the animation duration in VitsReward
+    }, 2000);
   };
 
   const handleChangeActivity = () => {
     setShowChangeActivity(true);
   };
 
-  const handleActivityChange = (reason: string) => {
-    if (originalActivity) {
-      const alternatives = alternativeActivities[originalActivity.category as keyof typeof alternativeActivities];
-      if (alternatives) {
-        const randomIndex = Math.floor(Math.random() * alternatives.length);
-        const newActivity = alternatives[randomIndex];
-        setCurrentActivity({
-          ...originalActivity,
-          title: newActivity.title,
-          description: newActivity.description,
-          image: newActivity.image,
+  const handleActivityChange = async () => {
+    const token = await AsyncStorage.getItem('token');
+    try {
+      const res = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/replace`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      //console.log('Respuesta al cambiar actividad:', res);
+  
+      if (res.ok) {
+        const progress = await res.json();
+        //console.log('Nueva actividad:', progress);
+
+        // hay que buscar la nueva actividad pq da lo asociado a progress nms!!
+        const snackRes = await fetch(`https://vitalika.duckdns.org/api/v1/snacks/${progress.snack_id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         });
+
+        if (snackRes.ok) {
+          const snack = await snackRes.json();
+
+          setCurrentActivity({
+            id: snack.id,
+            progress_id: progress.id,
+            title: progress.snack_name,
+            description: snack.description,
+            category: snack.area,
+            duration: snack.duration,
+            icon: snack.icon
+              ? `https://vitalika.duckdns.org/api/v1/utils/get-image?filename=${icon}&folder=Snacks-assets`
+              : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
+            completed: progress.completed,
+            visibility: progress.visibility,
+            //cambiar por imagen del snack
+          });
+          console.log('Nueva actividad establecida:', currentActivity);
+          loadProgress()
+        } else {
+          console.error('Error al obtener la nueva actividad:', snackRes.status);
+        }
+        setShowChangeActivity(false);
+      } else {
+        console.error('Error al cambiar actividad:', res.status);
       }
+    } catch (err) {
+      console.error('Error en cambio de actividad:', err);
     }
-    setShowChangeActivity(false);
   };
+  
 
   const handleRewardComplete = () => {
     setShowReward(false);
@@ -141,7 +227,7 @@ export default function ActivityScreen() {
 
       <View style={styles.imageContainer}>
         <Image
-          source={{ uri: currentActivity.image }}
+          source={{ uri: currentActivity.icon }}
           style={styles.image}
           resizeMode="cover"
         />
@@ -187,7 +273,11 @@ export default function ActivityScreen() {
 
       <FeedbackModal
         visible={showFeedback}
-        onSubmit={handleFeedbackSubmit}
+        onSubmit={(ratingId) => {
+          setFeedback(ratingId);
+          setShowFeedback(false);
+          handleFeedbackSubmit(ratingId);
+        }}
         onClose={() => setShowFeedback(false)}
       />
 
@@ -196,6 +286,18 @@ export default function ActivityScreen() {
         onClose={() => setShowChangeActivity(false)}
         onConfirm={handleActivityChange}
       />
+
+      <MoodSurveyModal
+        visible={showMoodModalBeforeFeedback}
+        onSubmit={(mood, energy) => {
+          setMood(mood);
+          setEnergy(energy);
+          setShowMoodModalBeforeFeedback(false);
+          setShowFeedback(true);
+        }}
+        onClose={() => setShowMoodModalBeforeFeedback(false)}
+      />
+
     </View>
   );
 }

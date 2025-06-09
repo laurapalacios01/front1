@@ -3,6 +3,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { CircleDollarSign, Gift, ShoppingBag, Video, Users, Gamepad2, Heart } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useVits } from '@/hooks/useVits';
+import { useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storeService, Product } from '../../src/services/storeService'; 
+import { RedeemConfirmModal } from '@/components/store/RedeemModal';
+
+
 
 const categories = [
   {
@@ -28,107 +34,89 @@ const categories = [
       },
     ],
   },
-  {
-    id: 'discounts',
-    title: 'Descuentos',
-    description: 'Ofertas en tiendas asociadas',
-    icon: ShoppingBag,
-    color: '#4771b7',
-    items: [
-      {
-        id: 3,
-        title: '20% en Suplementos',
-        description: 'Válido en tiendas naturistas',
-        price: 200,
-        image: 'https://images.pexels.com/photos/3735149/pexels-photo-3735149.jpeg',
-      },
-      {
-        id: 4,
-        title: '30% en Spa',
-        description: 'Masajes y tratamientos',
-        price: 300,
-        image: 'https://images.pexels.com/photos/3188/love-romantic-bath-candlelight.jpg',
-      },
-    ],
-  },
-  {
-    id: 'classes',
-    title: 'Clases Online',
-    description: 'Charlas y talleres en vivo',
-    icon: Video,
-    color: '#d46294',
-    items: [
-      {
-        id: 5,
-        title: 'Meditación Guiada',
-        description: 'Sesión de 1 hora con experto',
-        price: 150,
-        image: 'https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg',
-      },
-      {
-        id: 6,
-        title: 'Yoga para Principiantes',
-        description: 'Clase personalizada',
-        price: 180,
-        image: 'https://images.pexels.com/photos/374101/pexels-photo-374101.jpeg',
-      },
-    ],
-  },
-  {
-    id: 'forums',
-    title: 'Foros y Debates',
-    description: 'Participa en la comunidad',
-    icon: Users,
-    color: '#ff9500',
-    items: [
-      {
-        id: 7,
-        title: 'Grupo Premium',
-        description: 'Acceso a foros exclusivos',
-        price: 120,
-        image: 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg',
-      },
-    ],
-  },
-  {
-    id: 'games',
-    title: 'Juegos',
-    description: 'Entretenimiento saludable',
-    icon: Gamepad2,
-    color: '#8e44ad',
-    items: [
-      {
-        id: 8,
-        title: 'Memory Plus',
-        description: 'Juego de memoria y concentración',
-        price: 90,
-        image: 'https://images.pexels.com/photos/207891/pexels-photo-207891.jpeg',
-      },
-    ],
-  },
-  {
-    id: 'donations',
-    title: 'Donaciones',
-    description: 'Ayuda a fundaciones',
-    icon: Heart,
-    color: '#e74c3c',
-    items: [
-      {
-        id: 9,
-        title: 'Donación Bienestar',
-        description: 'Apoya programas para adultos mayores',
-        price: 50,
-        image: 'https://images.pexels.com/photos/339620/pexels-photo-339620.jpeg',
-      },
-    ],
-  },
 ];
 
 export default function StoreScreen() {
-  const { vits } = useVits();
+  const { vits, fetchTokenAndVits } = useVits();
+  const [rewards, setRewards] = useState<Product[]>([]);
+  const [loadingRewards, setLoadingRewards] = useState(true);
+  const [token, setToken] = useState<string>(''); 
+  const [selectedReward, setSelectedReward] = useState<{ id: string, name: string, cost: number, type: string, description: string, image_url: string } | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
+
+  useEffect(() => {
+    const getToken = async () => {
+        const savedToken = await AsyncStorage.getItem('token'); 
+        setToken(savedToken || '');  
+    };
+
+    getToken();
+  }, []);
+
+  console.log('storeService:', storeService);
+
+  
+  useEffect(() => {
+    const loadRewards = async () => {
+      try {
+        const datas = await storeService.getProducts();
+        setRewards(datas);
+        console.log('Rewards desde el backend:', datas);
+      } catch (error) {
+        console.error('Error al cargar rewards:', error);
+      } finally {
+        setLoadingRewards(false);
+      }
+    };
+  
+    loadRewards();
+  }, []);
+
+  const handleOpenRedeem = (reward: { id: string, name: string, cost: number, type: string, description: string, image_url: string }) => {
+    setSelectedReward(reward);
+    setShowConfirmModal(true);
+  };
+  
+  const handleConfirmRedeem = async () => {
+    try {
+      if (!selectedReward || !token) return;
+
+      console.log('Canjeando recompensa:', selectedReward);
+      
+      const res = await fetch(`https://vitalika.duckdns.org/api/v1/user_rewards/redeem/${selectedReward.id}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: selectedReward.name,
+          type: selectedReward.type,
+          description: selectedReward.description,
+          cost_in_vits: selectedReward.cost,
+          image_url: selectedReward.image_url || 'https://example.com/recompensa.jpg',
+        }),
+      });
+      await fetchTokenAndVits();
+  
+      if (!res.ok) {
+        throw new Error(`Error actualizando vits: ${res.status}`);
+      }
+
+      console.log('Recompensa canjeada exitosamente:', selectedReward.name);
+  
+      setShowConfirmModal(false);
+    } catch (error) {
+      console.error('Error al canjear recompensa:', error);
+    }
+  };
+  
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView 
+      style={styles.container}
+      contentContainerStyle={{ flexGrow: 1}}
+    >
       <LinearGradient
         colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
         style={StyleSheet.absoluteFill}
@@ -143,57 +131,79 @@ export default function StoreScreen() {
         <Text style={styles.subtitle}>Canjea tus vits por increíbles recompensas</Text>
       </View>
 
-      {categories.map((category, categoryIndex) => (
+      {!loadingRewards && rewards.length > 0 && (
         <Animated.View
-          key={category.id}
-          entering={FadeInDown.delay(categoryIndex * 100)}
+          entering = {FadeInDown.delay(0)}
           style={styles.categoryContainer}
         >
-          <View style={[styles.categoryHeader, { backgroundColor: category.color }]}>
-            <category.icon size={24} color="#ffffff" />
+          <View style={[styles.categoryHeader, { backgroundColor: '#476fb7' }]}>
+            <CircleDollarSign size={24} color="#ffffff" />
             <View style={styles.categoryTitles}>
-              <Text style={styles.categoryTitle}>{category.title}</Text>
-              <Text style={styles.categoryDescription}>{category.description}</Text>
+              <Text style={styles.categoryTitle}>Recompensas destacadas</Text>
+              <Text style={styles.categoryDescription}>Disfruta tus recompensas!</Text>
             </View>
           </View>
 
-          <View style={styles.itemsContainer}>
-            {category.items.map((item, itemIndex) => (
-              <Animated.View
-                key={item.id}
-                entering={FadeInDown.delay((categoryIndex + itemIndex) * 100)}
-                style={styles.itemCard}
-              >
-                <Image source={{ uri: item.image }} style={styles.itemImage} />
-                <View style={styles.itemContent}>
-                  <Text style={styles.itemTitle}>{item.title}</Text>
-                  <Text style={styles.itemDescription}>{item.description}</Text>
-                  <View style={styles.itemFooter}>
-                    <View style={styles.priceTag}>
-                      <CircleDollarSign size={16} color="#d46294" />
-                      <Text style={styles.priceText}>{item.price}</Text>
-                    </View>
-                    <Pressable
-                      style={[
-                        styles.buyButton,
-                        vits < item.price && styles.buyButtonDisabled,
-                      ]}
-                      disabled={vits < item.price}
-                    >
-                      <Text style={[
-                        styles.buyButtonText,
-                        vits < item.price && styles.buyButtonTextDisabled,
-                      ]}>
-                        Canjear
-                      </Text>
-                    </Pressable>
+
+        <View style={styles.itemsContainer}>
+          
+          {rewards.map((reward, index) => (
+            <Animated.View
+              key={reward.id}
+              entering={FadeInDown.delay(index * 100)}
+              style={styles.itemCard}
+            >
+              <Image
+                source={{ uri: reward.image_url || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg' }}
+                style={styles.itemImage}
+              />
+              <View style={styles.itemContent}>
+                <Text style={styles.itemTitle}>{reward.name}</Text>
+                <Text style={styles.itemDescription}>{reward.description}</Text>
+                <View style={styles.itemFooter}>
+                  <View style={styles.priceTag}>
+                    <CircleDollarSign size={16} color="#d46294" />
+                    <Text style={styles.priceText}>{reward.cost_in_vits}</Text>
                   </View>
+                  <Pressable
+                    style={[
+                      styles.buyButton,
+                      vits < reward.cost_in_vits && styles.buyButtonDisabled,
+                    ]}
+                    disabled={vits < reward.cost_in_vits}
+                    onPress={() => handleOpenRedeem({ 
+                      id: reward.id, 
+                      name: reward.name, 
+                      cost: reward.cost_in_vits,
+                      type: reward.type,
+                      description: reward.description,
+                      image_url: reward.image_url || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
+                    })}
+                  >
+                    <Text style={[
+                      styles.buyButtonText,
+                      vits < reward.cost_in_vits && styles.buyButtonTextDisabled,
+                    ]}>
+                      Canjear
+                    </Text>
+                  </Pressable>
                 </View>
-              </Animated.View>
-            ))}
-          </View>
+              </View>
+            </Animated.View>
+          ))}
+        </View>
         </Animated.View>
-      ))}
+      )}
+
+      {selectedReward && (
+        <RedeemConfirmModal
+          visible={showConfirmModal}
+          onClose={() => setShowConfirmModal(false)}
+          onConfirm={handleConfirmRedeem}
+          rewardTitle={selectedReward.name}
+          cost={selectedReward.cost}
+        />
+      )}
     </ScrollView>
   );
 }
@@ -336,4 +346,10 @@ const styles = StyleSheet.create({
   buyButtonTextDisabled: {
     color: '#999999',
   },
+  sectionTitle: {
+    fontSize: 20,
+    fontFamily: 'Poppins-Bold',
+    color: '#4771b7',
+    marginBottom: 12,
+  },  
 });

@@ -15,7 +15,9 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.ndelpiano.Vitalika",
+      "usesCleartextTraffic": true
     },
     "web": {
       "bundler": "metro",
@@ -33,10 +35,20 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-font"
+      "expo-font",
+      "./plugins/withNetworkSecurityConfig"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "6e055b29-82fd-450f-b47a-eae840380e77"
+      }
+    },
+    "owner": "vitalika"
   }
 }
