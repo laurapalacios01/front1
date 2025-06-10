@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from '../config';
 
 const VITS_KEY = '@vits_balance';
 
@@ -22,7 +23,7 @@ export function useVits() {
 
   const fetchVitsFromBackend = async (authToken: string) => {
     try {
-      const res = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
+      const res = await fetch(`${API_URL}/users/me`, {
         headers: {
           Authorization: `Bearer ${authToken}`,
         },
@@ -40,7 +41,7 @@ export function useVits() {
 
 
     try {
-      const res = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
+      const res = await fetch(`${API_URL}/users/me`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
