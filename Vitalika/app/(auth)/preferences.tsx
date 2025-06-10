@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { useEffect } from 'react';
+import { API_URL } from '../../config';
 
 const preferenciasIniciales = [
   { key: '1', label: 'Yoga', image: require('../../assets/images/yoga.jpg'), texto: 'yoga' },
@@ -50,7 +51,7 @@ export default function PreferenciasView() {
         for (let i = 0; i < data.length; i++) {
           const item = data[i];
     
-          const response = await fetch('https://vitalika.duckdns.org/api/v1/preferences', {
+          const response = await fetch(`${API_URL}/preferences`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
