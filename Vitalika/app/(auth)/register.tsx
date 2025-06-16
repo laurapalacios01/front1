@@ -8,11 +8,29 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../../config';
+import { CHILE_REGIONES } from '../../data/chile';
+import type { Country, CountryCode } from 'react-native-country-picker-modal';
+
 
 
 export default function Register() {
+  // Usa require dinámico: esto solo se ejecuta si NO estamos en web
+  const CountryPicker: React.ComponentType<{
+    withFilter?: boolean;
+    withFlag?: boolean;
+    countryCode: CountryCode;
+    onSelect: (c: Country) => void;
+  }> = Platform.OS !== 'web'
+    ? require('react-native-country-picker-modal').default
+    : // fallback web: componente vacío
+      () => null;
 
 
+// Reemplazamos city por region:
+  const [country, setCountry] = useState<Country | null>(null);
+  const [region, setRegion]   = useState('');
+
+  // Eliminamos o dejamos city vacío si no es Chile
   const router = useRouter();
 
   const [dob, setDob] = useState(new Date());
@@ -26,8 +44,7 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [country, setCountry] = useState('');
-  const [city, setCity] = useState('');
+  //const [city, setCity] = useState('');
   const [comuna, setComuna] = useState('');
   const [phone, setPhone] = useState('');
   const [medications, setMedications] = useState('');
@@ -105,9 +122,9 @@ export default function Register() {
           birthdate: dob.toISOString().split('T')[0],
           email,
           phone,
-          country,
-          city,
-          comuna,
+          country: country?.name || '',
+          city: country?.cca2 === 'CL' ? region : '',
+          comuna: country?.cca2 === 'CL' ? comuna : '',
           lives_with: livingWith,
           app_usage_freq: activityFreq,
           password,
@@ -300,32 +317,62 @@ export default function Register() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Información de Contacto</Text>
             <View style={styles.inputContainer}>
-              <Text style={styles.label}>País</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ej: Chile"
-                placeholderTextColor="#999"
-                value={country}
-                onChangeText={setCountry}
-              />
-            
-              <Text style={styles.label}>Ciudad</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ej: Santiago"
-                placeholderTextColor="#999"
-                value={city}
-                onChangeText={setCity}
-              />
-              
-              <Text style={styles.label}>Comuna</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ej: Las Condes"
-                placeholderTextColor="#999"
-                value={comuna}
-                onChangeText={setComuna}
-              />
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>País</Text>
+                <CountryPicker
+                  withFilter
+                  withFlag
+                  countryCode={country?.cca2 ?? 'CL'}
+                  onSelect={(c) => {
+                    setCountry(c);
+                    // al cambiar país, reseteamos región y comuna
+                    setRegion('');
+                    setComuna('');
+                  }}
+                />
+              </View>
+
+              {/* Sólo si el país es Chile (cca2 === 'CL') mostramos Región + Comuna */}
+              {country?.cca2 === 'CL' && (
+                <>
+                  <View style={styles.inputContainer}>
+                    <Text style={styles.label}>Región</Text>
+                    <View style={styles.pickerContainer}>
+                      <Picker
+                        selectedValue={region}
+                        onValueChange={setRegion}
+                        style={styles.picker}
+                      >
+                        <Picker.Item label="Selecciona región" value="" />
+                        {CHILE_REGIONES.map((r) => (
+                          <Picker.Item key={r.region} label={r.region} value={r.region} />
+                        ))}
+                      </Picker>
+                    </View>
+                  </View>
+
+                  {region !== '' && (
+                    <View style={styles.inputContainer}>
+                      <Text style={styles.label}>Comuna</Text>
+                      <View style={styles.pickerContainer}>
+                        <Picker
+                          selectedValue={comuna}
+                          onValueChange={setComuna}
+                          style={styles.picker}
+                        >
+                          <Picker.Item label="Selecciona comuna" value="" />
+                          {CHILE_REGIONES
+                            .find((r) => r.region === region)!
+                            .comunas.map((c) => (
+                              <Picker.Item key={c} label={c} value={c} />
+                            ))}
+                        </Picker>
+                      </View>
+                    </View>
+                  )}
+                </>
+              )}
+
             </View>
 
             <View style={styles.inputContainer}>
