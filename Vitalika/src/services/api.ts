@@ -1,9 +1,10 @@
 // src/services/api.ts
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from '../../config';
 
 const api = axios.create({
-  baseURL: 'https://vitalika.duckdns.org/api/v1',
+  baseURL: `${API_URL}`,
 });
 
 api.interceptors.request.use(

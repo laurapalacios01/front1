@@ -7,8 +7,10 @@ import { Modal } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { LinearGradient } from 'expo-linear-gradient';
 import { Alert } from 'react-native';
+import { API_URL } from '../../config';
 
 export default function EditProfile() {
+
     const router = useRouter();
     const [showPasswordModal, setShowPasswordModal] = useState(false);
     const [name, setName] = useState('');
@@ -45,7 +47,7 @@ export default function EditProfile() {
             if (!token) return; // Si no hay token, no hacemos la solicitud
 
             try {
-                const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
+                const response = await fetch(`${API_URL}/users/me`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
@@ -80,7 +82,7 @@ export default function EditProfile() {
 
     const handleSaveProfile = async () => {
         try {
-            const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
+            const response = await fetch(`${API_URL}/users/me`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -126,7 +128,7 @@ export default function EditProfile() {
         }
 
         try {
-            const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me/password', {
+            const response = await fetch(`${API_URL}/users/me/password`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -157,7 +159,7 @@ export default function EditProfile() {
 
     const handleDeleteAccount = async () => {
         try {
-        const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
+        const response = await fetch(`${API_URL}/users/me`, {
             method: 'DELETE',
             headers: {
             Authorization: `Bearer ${token}`,

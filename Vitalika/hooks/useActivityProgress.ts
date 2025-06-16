@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { calculatePositions } from '@/data/stages'; 
+import { API_URL } from '../config';
 
 export interface SnackProgress {
   id: string;
@@ -52,7 +53,7 @@ export function useActivityProgress() {
       const token = await AsyncStorage.getItem('token');
       //console.log('Tengo token:', token);
 
-      let res = await fetch('https://vitalika.duckdns.org/api/v1/snack-progress/', {
+      let res = await fetch(`${API_URL}/snack-progress/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -73,7 +74,7 @@ export function useActivityProgress() {
         //console.log("entre a crear mas snacks.");
         const userId = progressData[0].id;
         //console.log("ID del usuario:", userId);
-        const resRecom = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/recommendation/${userId}`, {
+        const resRecom = await fetch(`${API_URL}/snack-progress/recommendation/${userId}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -102,7 +103,7 @@ export function useActivityProgress() {
           //console.log('Visibilidad ID:', p.visibility);
           //console.log('Completado ID:', p.completed);
 
-          const resSnack = await fetch(`https://vitalika.duckdns.org/api/v1/snacks/${p.snack_id}`, {
+          const resSnack = await fetch(`${API_URL}/snacks/${p.snack_id}`, {
             headers: { Authorization: `Bearer ${token}` },
           });
           //console.log('Response status de hcaer el fetch del snack:', resSnack.status);
@@ -143,7 +144,7 @@ export function useActivityProgress() {
     try {
       const token = await AsyncStorage.getItem('token');
 
-      await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/complete`, {
+      await fetch(`${API_URL}/snack-progress/${progress_id}/complete`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -161,7 +162,7 @@ export function useActivityProgress() {
   const resetProgress = async () => {
     try {
       const token = await AsyncStorage.getItem('token');
-      await fetch('https://vitalika.duckdns.org/api/v1/snack-progress/delete-all', {
+      await fetch(`${API_URL}/snack-progress/delete-all`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,

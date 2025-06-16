@@ -10,6 +10,7 @@ import { useActivityProgress } from '@/hooks/useActivityProgress';
 import { useVits } from '@/hooks/useVits';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakService } from '../../src/services/streakService';
+import { API_URL } from '../../config';
 
 
 export default function ActivityScreen() {
@@ -38,7 +39,7 @@ export default function ActivityScreen() {
     area,
     duration,
     icon: icon
-      ? `https://vitalika.duckdns.org/api/v1/utils/get-image?filename=${icon}&folder=Snacks-assets`
+      ? `${API_URL}/utils/get-image?filename=${icon}&folder=Snacks-assets`
       : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
   });
   
@@ -73,7 +74,7 @@ export default function ActivityScreen() {
     try {
       console.log("feedback", feedback, "energy", energy, "mood", mood);
       if (feedback !== null || energy !== null || mood !== null) {
-        const resEval = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/evaluate`, {
+        const resEval = await fetch(`${API_URL}/snack-progress/${progress_id}/evaluate`, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
@@ -99,7 +100,7 @@ export default function ActivityScreen() {
 
         console.log("Última actividad completada. Generando nuevas...");
       
-        const resRecom = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/recommendation/${progress_id}`, {
+        const resRecom = await fetch(`${API_URL}/snack-progress/recommendation/${progress_id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -114,7 +115,7 @@ export default function ActivityScreen() {
       }
 
       console.log("Completando actividad...", progress_id);
-      const res = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/complete`, {
+      const res = await fetch(`${API_URL}/snack-progress/${progress_id}/complete`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -158,7 +159,7 @@ export default function ActivityScreen() {
   const handleActivityChange = async () => {
     const token = await AsyncStorage.getItem('token');
     try {
-      const res = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/replace`, {
+      const res = await fetch(`${API_URL}/snack-progress/${progress_id}/replace`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -173,7 +174,7 @@ export default function ActivityScreen() {
         //console.log('Nueva actividad:', progress);
 
         // hay que buscar la nueva actividad pq da lo asociado a progress nms!!
-        const snackRes = await fetch(`https://vitalika.duckdns.org/api/v1/snacks/${progress.snack_id}`, {
+        const snackRes = await fetch(`${API_URL}/snacks/${progress.snack_id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -190,7 +191,7 @@ export default function ActivityScreen() {
             category: snack.area,
             duration: snack.duration,
             icon: snack.icon
-              ? `https://vitalika.duckdns.org/api/v1/utils/get-image?filename=${icon}&folder=Snacks-assets`
+              ? `${API_URL}/utils/get-image?filename=${icon}&folder=Snacks-assets`
               : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
             completed: progress.completed,
             visibility: progress.visibility,

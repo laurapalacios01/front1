@@ -7,8 +7,11 @@ import { ArrowLeft, Eye, EyeOff } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from '../../config';
+
 
 export default function Register() {
+
 
   const router = useRouter();
 
@@ -92,7 +95,7 @@ export default function Register() {
     }
 
     try {
-      const registerResponse = await fetch('https://vitalika.duckdns.org/api/v1/users/signup', {
+      const registerResponse = await fetch(`${API_URL}/users/signup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -133,7 +136,7 @@ export default function Register() {
 
       // reg exitoso -> incicio sesión para obtener token
 
-      const loginResponse = await fetch('https://vitalika.duckdns.org/api/v1/login/access-token', {
+      const loginResponse = await fetch(`${API_URL}/login/access-token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -154,7 +157,7 @@ export default function Register() {
         console.log('Token:', loginData.access_token);
       
         // crear progreso inicial
-        const createRes = await fetch('https://vitalika.duckdns.org/api/v1/snack-progress/newsnack', {
+        const createRes = await fetch(`${API_URL}/snack-progress/newsnack`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

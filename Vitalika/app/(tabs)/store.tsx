@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { storeService, Product } from '../../src/services/storeService'; 
 import { RedeemConfirmModal } from '@/components/store/RedeemModal';
+import { API_URL } from '../../config';
 
 
 
@@ -84,7 +85,7 @@ export default function StoreScreen() {
 
       console.log('Canjeando recompensa:', selectedReward);
       
-      const res = await fetch(`https://vitalika.duckdns.org/api/v1/user_rewards/redeem/${selectedReward.id}`, {
+      const res = await fetch(`${API_URL}/user_rewards/redeem/${selectedReward.id}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
