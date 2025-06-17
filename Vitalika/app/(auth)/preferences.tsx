@@ -6,6 +6,8 @@ import { useRouter } from 'expo-router';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { useEffect } from 'react';
+import { ActivityIndicator } from 'react-native';
+
 
 const preferenciasIniciales = [
   { key: '1', label: 'Yoga', image: require('../../assets/images/yoga.jpg'), texto: 'yoga' },
@@ -31,6 +33,7 @@ export default function PreferenciasView() {
     const [data, setData] = useState<Preferencia[]>(preferenciasIniciales);
     const router = useRouter();
     const [token, setToken] = useState<string>(''); 
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
       const getToken = async () => {
@@ -46,6 +49,9 @@ export default function PreferenciasView() {
         alert("Error: No se encontró el token. Por favor, vuelve a iniciar sesión.");
         return;
       }
+
+      setLoading(true);
+
       try {
         for (let i = 0; i < data.length; i++) {
           const item = data[i];
@@ -80,6 +86,8 @@ export default function PreferenciasView() {
       } catch (error) {
         console.error('Error al guardar preferencias:', error);
         alert('Ocurrió un error al guardar tus preferencias.');
+      } finally {
+        setLoading(false);
       }
     };
     
@@ -114,7 +122,13 @@ export default function PreferenciasView() {
           )}
         />
         <Pressable style={styles.boton} onPress={handleEnviar}>
-          <Text style={styles.botonTexto}>Crear cuenta</Text>
+          <Text style={styles.botonTexto}>
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.botonTexto}>Crear cuenta</Text>
+          )}
+          </Text>
         </Pressable>
       </SafeAreaView>
     );
