@@ -18,6 +18,7 @@ export default function Register() {
   const CountryPicker: React.ComponentType<{
     withFilter?: boolean;
     withFlag?: boolean;
+    withCountryNameButton?: boolean
     countryCode: CountryCode;
     onSelect: (c: Country) => void;
   }> = Platform.OS !== 'web'
@@ -27,10 +28,14 @@ export default function Register() {
 
 
 // Reemplazamos city por region:
-  const [country, setCountry] = useState<Country | null>(null);
+  const [country, setCountry] = useState<Country | null>(
+    Platform.OS !== 'web'
+      ? ({ cca2: 'CL', name: 'Chile' } as any)
+      : null
+  );
+  // Nombre puro, string, siempre “Chile” al inicio
+  const [countryName, setCountryName] = useState<string>('Chile');
   const [region, setRegion]   = useState('');
-    // estado puro string para el fallback Web
-  const [countryName, setCountryName] = useState<string>('');
 
 
   const router = useRouter();
@@ -124,7 +129,7 @@ export default function Register() {
           birthdate: dob.toISOString().split('T')[0],
           email,
           phone,
-          country: country?.name || '',
+          country: countryName,   
           city: country?.cca2 === 'CL' ? region : '',
           comuna: country?.cca2 === 'CL' ? comuna : '',
           lives_with: livingWith,
@@ -325,10 +330,15 @@ export default function Register() {
                   <CountryPicker
                     withFilter
                     withFlag
+                    withCountryNameButton     
                     countryCode={country?.cca2 ?? 'CL'}
                     onSelect={(c) => {
                       setCountry(c);
-                      setCountryName(c.name as unknown as string); // opcional, para que input muestre la selección
+                      setCountryName(
+                        typeof c.name === 'string'
+                          ? c.name
+                          : (c.name.common as string) 
+                      );
                       setRegion('');
                       setComuna('');
                     }}

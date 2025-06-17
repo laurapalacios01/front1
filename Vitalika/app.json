@@ -36,8 +36,16 @@
         }
       ],
       "expo-font",
-      "./plugins/withNetworkSecurityConfig"
+      "./plugins/withNetworkSecurityConfig",
+      "expo-updates"
     ],
+    "updates": {
+      "url": "https://u.expo.dev/6e055b29-82fd-450f-b47a-eae840380e77",
+      "fallbackToCacheTimeout": 0
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "experiments": {
       "typedRoutes": true
     },
