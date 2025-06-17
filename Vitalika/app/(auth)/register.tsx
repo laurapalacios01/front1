@@ -29,8 +29,10 @@ export default function Register() {
 // Reemplazamos city por region:
   const [country, setCountry] = useState<Country | null>(null);
   const [region, setRegion]   = useState('');
+    // estado puro string para el fallback Web
+  const [countryName, setCountryName] = useState<string>('');
 
-  // Eliminamos o dejamos city vacío si no es Chile
+
   const router = useRouter();
 
   const [dob, setDob] = useState(new Date());
@@ -319,17 +321,31 @@ export default function Register() {
             <View style={styles.inputContainer}>
               <View style={styles.inputContainer}>
                 <Text style={styles.label}>País</Text>
-                <CountryPicker
-                  withFilter
-                  withFlag
-                  countryCode={country?.cca2 ?? 'CL'}
-                  onSelect={(c) => {
-                    setCountry(c);
-                    // al cambiar país, reseteamos región y comuna
-                    setRegion('');
-                    setComuna('');
-                  }}
-                />
+                {Platform.OS !== 'web' ? (
+                  <CountryPicker
+                    withFilter
+                    withFlag
+                    countryCode={country?.cca2 ?? 'CL'}
+                    onSelect={(c) => {
+                      setCountry(c);
+                      setCountryName(c.name as unknown as string); // opcional, para que input muestre la selección
+                      setRegion('');
+                      setComuna('');
+                    }}
+                  />
+                ) : (
+                  // **Fallback Web**: usuario puede teclear el país
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Ej: Chile"
+                    value={countryName}
+                    onChangeText={(text) => {
+                      // creamos un Country muy básico sólo con nombre
+                      setCountryName(text);
+                      setCountry({ name: text, cca2: undefined } as any);
+                    }}
+                  />
+                )}
               </View>
 
               {/* Sólo si el país es Chile (cca2 === 'CL') mostramos Región + Comuna */}
