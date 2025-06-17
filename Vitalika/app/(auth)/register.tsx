@@ -1,4 +1,4 @@
-import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, Platform } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, Platform, Alert } from 'react-native';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -39,6 +39,9 @@ export default function Register() {
 
 
   const router = useRouter();
+
+  const [gender, setGender] = useState<'Femenino' | 'Masculino' | 'Otro' | ''>('');
+
 
   const [dob, setDob] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -118,6 +121,11 @@ export default function Register() {
       return;
     }
 
+    if (!gender) {
+      alert('Por favor selecciona tu género.');
+      return;
+    }
+
     try {
       const registerResponse = await fetch(`${API_URL}/users/signup`, {
         method: 'POST',
@@ -127,6 +135,7 @@ export default function Register() {
         body: JSON.stringify({
           name,
           birthdate: dob.toISOString().split('T')[0],
+          gender,   
           email,
           phone,
           country: countryName,   
@@ -147,13 +156,17 @@ export default function Register() {
       console.log('Registro response:', registerData);
 
       if (!registerResponse.ok) {
-        if (registerResponse.status === 400) {
-          alert('Este correo ya está registrado.');
-        } else if (registerResponse.status === 401) {
-          alert('Hay datos inválidos. Revisa tu información.');
-        } else {
-          alert('Error inesperado al registrar: ' + (registerData.detail || ''));
-        }
+        // extraemos el detail (puede ser string o un objeto)
+        const detail = registerData.detail ?? JSON.stringify(registerData);
+
+        // mostramos un diálogo nativo al usuario
+        Alert.alert(
+          'Error al registrarte',
+          typeof detail === 'string'
+            ? detail
+            : JSON.stringify(detail, null, 2),
+          [{ text: 'OK' }]
+        );
         return;
       }
       
@@ -199,11 +212,12 @@ export default function Register() {
         alert('Error al iniciar sesión automáticamente. Intenta hacerlo manualmente.');
       }
 
-    } catch (error) {
-      console.error('Error:', error);
-      alert('No se pudo conectar al servidor.');
+    } catch (err: any) {
+      console.error('Network error:', err);
+      Alert.alert('Error de conexión', err.message ?? 'No se pudo conectar al servidor.');
     }
   };
+
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -256,6 +270,23 @@ export default function Register() {
               />
             )}
           </View>
+
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Género</Text>
+            <View style={styles.pickerContainer}>
+              <Picker
+                selectedValue={gender}
+                onValueChange={setGender}
+                style={styles.picker}
+              >
+                <Picker.Item label="Selecciona género" value="" />
+                <Picker.Item label="Femenino" value="Femenino" />
+                <Picker.Item label="Masculino" value="Masculino" />
+                <Picker.Item label="Otro" value="Otro" />
+              </Picker>
+            </View>
+          </View>
+
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Cuenta</Text>

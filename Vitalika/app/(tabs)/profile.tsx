@@ -8,6 +8,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Alert } from 'react-native';
 import { API_URL } from '../../config';
+import { Picker } from '@react-native-picker/picker';
+
 
 export default function EditProfile() {
 
@@ -28,6 +30,7 @@ export default function EditProfile() {
     const [physicalActivity, setPhysicalActivity] = useState('');
     const [activityFreq, setActivityFreq] = useState('');
     const [token, setToken] = useState<string>(''); 
+    const [gender, setGender] = useState<'Femenino' | 'Masculino' | 'Otro' | ''>(''); 
 
     const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -59,6 +62,7 @@ export default function EditProfile() {
                 if (response.ok) {
                     setName(data.name || '');
                     setEmail(data.email || '');
+                    setGender(data.gender || '');
                     setCity(data.city || '');
                     setCountry(data.country || '');
                     setComuna(data.comuna || '');
@@ -91,6 +95,7 @@ export default function EditProfile() {
                 body: JSON.stringify({
                     name,
                     email,
+                    gender,
                     country,
                     city,
                     comuna,
@@ -209,6 +214,21 @@ export default function EditProfile() {
                     value={name}
                     onChangeText={setName}
                 />
+                </View>
+                <View style={styles.inputContainer}>
+                    <Text style={styles.label}>Género</Text>
+                    <View style={styles.pickerContainer}>
+                    <Picker
+                        selectedValue={gender}
+                        onValueChange={setGender}
+                        style={styles.picker}
+                    >
+                        <Picker.Item label="Selecciona género" value="" />
+                        <Picker.Item label="Femenino" value="Femenino" />
+                        <Picker.Item label="Masculino" value="Masculino" />
+                        <Picker.Item label="Otro" value="Otro" />
+                    </Picker>
+                    </View>
                 </View>
                 
                 <Text style={styles.sectionTitle}>Cuenta</Text>
@@ -635,6 +655,15 @@ const styles = StyleSheet.create({
         marginTop: 0,
         marginBottom: 0,
     },
-
+      pickerContainer: {
+        backgroundColor: '#f5f5f5',
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#e0e0e0',
+        overflow: 'hidden',
+    },
+    picker: {
+        height: 50,
+    },
     
 });
