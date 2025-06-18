@@ -85,6 +85,25 @@ export default function EditProfile() {
     }, [token]); // Dependemos del token para hacer la solicitud
 
     const handleSaveProfile = async () => {
+            if (!email.includes('@')) {
+            Alert.alert('Email inválido', 'El correo debe contener "@"');
+            return;
+            }
+             // 1️⃣ Nombre no vacío
+            if (!name.trim()) {
+                Alert.alert('Campo obligatorio', 'Por favor ingresa tu nombre completo');
+                return;
+            }
+            // 2️⃣ País no vacío
+            if (!country.trim()) {
+                Alert.alert('Campo obligatorio', 'Por favor ingresa tu país');
+                return;
+            }
+            // 3️⃣ Celular no vacío
+            if (!phone.trim()) {
+                Alert.alert('Campo obligatorio', 'Por favor ingresa tu número de celular');
+                return;
+            }
         try {
             const response = await fetch(`${API_URL}/users/me`, {
                 method: 'PATCH',
@@ -124,6 +143,10 @@ export default function EditProfile() {
     const handleChangePassword = async () => {
         if (!oldPassword || !newPassword || !confirmNewPassword) {
             alert('Por favor completa todos los campos');
+            return;
+        }
+        if (newPassword.length < 8 || newPassword.length > 40) {
+            alert('La nueva contraseña debe tener entre 8 y 40 caracteres');
             return;
         }
 
