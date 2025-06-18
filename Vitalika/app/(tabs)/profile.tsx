@@ -99,11 +99,6 @@ export default function EditProfile() {
                 Alert.alert('Campo obligatorio', 'Por favor ingresa tu país');
                 return;
             }
-            // 3️⃣ Celular no vacío
-            if (!phone.trim()) {
-                Alert.alert('Campo obligatorio', 'Por favor ingresa tu número de celular');
-                return;
-            }
         try {
             const response = await fetch(`${API_URL}/users/me`, {
                 method: 'PATCH',
