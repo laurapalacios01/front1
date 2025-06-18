@@ -1,5 +1,5 @@
 import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, Platform, Alert } from 'react-native';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
@@ -12,12 +12,13 @@ import { CHILE_REGIONES } from '../../data/chile';
 import type { Country, CountryCode } from 'react-native-country-picker-modal';
 
 
-
 export default function Register() {
   // Usa require dinámico: esto solo se ejecuta si NO estamos en web
   const CountryPicker: React.ComponentType<{
     withFilter?: boolean;
     withFlag?: boolean;
+    withAlphaFilter?: boolean;
+    filterProps?: { placeholder?: string; autoFocus?: boolean };
     withCountryNameButton?: boolean
     countryCode: CountryCode;
     onSelect: (c: Country) => void;
@@ -36,13 +37,9 @@ export default function Register() {
   // Nombre puro, string, siempre “Chile” al inicio
   const [countryName, setCountryName] = useState<string>('Chile');
   const [region, setRegion]   = useState('');
-
-
   const router = useRouter();
-
   const [gender, setGender] = useState<'Femenino' | 'Masculino' | 'Otro' | ''>('');
-
-
+  const PASSWORD_MIN_LENGTH = 8;
   const [dob, setDob] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [livingWith, setLivingWith] = useState('');
@@ -60,6 +57,14 @@ export default function Register() {
   const [medications, setMedications] = useState('');
   const [physicalPain, setPhysicalPain] = useState('');
   const [physicalActivity, setPhysicalActivity] = useState('');
+  const strengthPercent = useMemo(
+  () =>
+    Math.min(password.length, PASSWORD_MIN_LENGTH) /
+    PASSWORD_MIN_LENGTH *
+    100,
+  [password]
+);
+
 
   const enfermedadesDisponibles = [
     'Hipertensión arterial',
@@ -305,6 +310,18 @@ export default function Register() {
 
             <View style={styles.inputContainer}>
               <Text style={styles.label}>Contraseña</Text>
+              <View style={styles.passwordStrengthContainer}>
+              <View
+                style={[
+                  styles.passwordStrengthBar,
+                  {
+                    width: `${strengthPercent}%`,
+                    backgroundColor:
+                      strengthPercent >= 100 ? '#66ca95' : '#d46294',
+                  },
+                ]}
+              />
+            </View>
               <View style={styles.passwordContainer}>
                 <TextInput
                   style={styles.passwordInput}
@@ -324,7 +341,12 @@ export default function Register() {
                     <Eye size={20} color="#666" />
                   )}
                 </Pressable>
-              </View>
+                </View>
+                {password.length < PASSWORD_MIN_LENGTH && (
+                  <Text style={styles.passwordHint}>
+                    {password.length}/{PASSWORD_MIN_LENGTH} caracteres
+                  </Text>
+                )}
             </View>
 
             <View style={styles.inputContainer}>
@@ -348,9 +370,12 @@ export default function Register() {
                     <Eye size={20} color="#666" />
                   )}
                 </Pressable>
+                </View>
+                {confirmPassword.length > 0 && password !== confirmPassword && (
+                  <Text style={styles.errorText}>Las contraseñas no coinciden</Text>
+                )}
               </View>
             </View>
-          </View>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Información de Contacto</Text>
@@ -360,6 +385,11 @@ export default function Register() {
                 {Platform.OS !== 'web' ? (
                   <CountryPicker
                     withFilter
+                    withAlphaFilter                  
+                      filterProps={{                     
+                        placeholder: 'Buscar país…',
+                        autoFocus: true,
+                    }}
                     withFlag
                     withCountryNameButton     
                     countryCode={country?.cca2 ?? 'CL'}
@@ -725,4 +755,24 @@ const styles = StyleSheet.create({
     color: '#333',
     fontFamily: 'Poppins-Regular',
   },  
+  passwordStrengthContainer: {
+  height: 4,
+  backgroundColor: '#e0e0e0',
+  borderRadius: 2,
+  overflow: 'hidden',
+  marginBottom: 8,
+},
+passwordStrengthBar: {
+  height: '100%',
+},
+passwordHint: {
+  fontSize: 12,
+  color: '#666',
+  marginBottom: 12,
+},
+errorText: {
+  fontSize: 12,
+  color: '#d46294',
+  marginTop: 4,
+},
 });
