@@ -47,7 +47,7 @@ export default function Login() {
       });
 
       const data = await response.json();
-      console.log('Login response:', data);
+      //console.log('Login response:', data);
 
       if (response.ok && data.access_token) {
         await AsyncStorage.setItem('token', data.access_token);

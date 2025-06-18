@@ -71,7 +71,7 @@ export default function StoreScreen() {
           type: selectedReward.type,
           description: selectedReward.description,
           cost_in_vits: selectedReward.cost,
-          image_url: selectedReward.image_url || 'https://example.com/recompensa.jpg',
+          image_url: selectedReward.icon || 'https://example.com/recompensa.jpg',
         }),
       });
       await fetchTokenAndVits();

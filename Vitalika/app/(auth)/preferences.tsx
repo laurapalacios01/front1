@@ -75,14 +75,14 @@ export default function PreferenciasView() {
             throw new Error(`Error al guardar preferencia ${item.label}`);
           }
           else{
-            console.log('area', item.texto, ':', i + 1)
-            console.log(response.body)
+            //console.log('area', item.texto, ':', i + 1)
+            //console.log(response.body)
           }
 
           await new Promise(resolve => setTimeout(resolve, 250)); 
         }
     
-        console.log('Todas las preferencias guardadas correctamente');
+        //console.log('Todas las preferencias guardadas correctamente');
         router.replace('/(tabs)');
       } catch (error) {
         console.error('Error al guardar preferencias:', error);
