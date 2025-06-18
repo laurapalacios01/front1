@@ -64,7 +64,7 @@ export default function ActivityScreen() {
 
   const handleFeedbackSubmit = async (feedback: number) => {
     const token = await AsyncStorage.getItem('token');
-    console.log("token", token);
+    //console.log("token", token);
 
     setShowFeedback(false);
     setShowReward(true);
@@ -72,7 +72,7 @@ export default function ActivityScreen() {
   
     // Espera animación y vuelve al tab
     try {
-      console.log("feedback", feedback, "energy", energy, "mood", mood);
+      //console.log("feedback", feedback, "energy", energy, "mood", mood);
       if (feedback !== null || energy !== null || mood !== null) {
         const resEval = await fetch(`${API_URL}/snack-progress/${progress_id}/evaluate`, {
           method: 'PATCH',
@@ -90,7 +90,7 @@ export default function ActivityScreen() {
         if (!resEval.ok) {
           console.error('Error al enviar evaluación:', resEval.status);
         }
-        console.log('Evaluación enviada con éxito:', resEval);
+        //console.log('Evaluación enviada con éxito:', resEval);
       }
       
 
@@ -98,7 +98,7 @@ export default function ActivityScreen() {
       // ACA revisar si hay que crear más actividades
       if (last_one === 'true') {
 
-        console.log("Última actividad completada. Generando nuevas...");
+        //console.log("Última actividad completada. Generando nuevas...");
       
         const resRecom = await fetch(`${API_URL}/snack-progress/recommendation/${progress_id}`, {
           headers: {
@@ -107,14 +107,14 @@ export default function ActivityScreen() {
         });
       
         if (resRecom.ok) {
-          console.log("Nuevas actividades generadas con éxito.");
+          //console.log("Nuevas actividades generadas con éxito.");
           await loadProgress()
         } else {
           console.error("Error al generar nuevas actividades:", resRecom.status);
         }
       }
 
-      console.log("Completando actividad...", progress_id);
+      //console.log("Completando actividad...", progress_id);
       const res = await fetch(`${API_URL}/snack-progress/${progress_id}/complete`, {
         method: 'POST',
         headers: {
@@ -123,15 +123,15 @@ export default function ActivityScreen() {
         },
       });
 
-      console.log("Actividad completada:", id);
+      //console.log("Actividad completada:", id);
       
       // actualizar la racha del snack
       try {
         const findSnackStreak = await streakService.createGetSnackStreak(id as string);
-        console.log("tengo/cree este streak:", findSnackStreak);
+        //console.log("tengo/cree este streak:", findSnackStreak);
 
         const updateSnackStreak = await streakService.updateSnackStreak(id as string);
-        console.log("Snack streak actualizado vía PATCH:", updateSnackStreak);
+        //console.log("Snack streak actualizado vía PATCH:", updateSnackStreak);
 
       } catch (streakError) {
         console.error("Error al actualizar snack streak:", streakError);
@@ -145,7 +145,7 @@ export default function ActivityScreen() {
       console.error('Error al completar actividad:', error);
     }
 
-    console.log( "icon de la actividad:", currentActivity.icon);
+    //console.log( "icon de la actividad:", currentActivity.icon);
 
     setTimeout(() => {
       router.replace('/(tabs)');

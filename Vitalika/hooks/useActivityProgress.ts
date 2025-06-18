@@ -67,7 +67,7 @@ export function useActivityProgress() {
       
   
       const progressData: SnackProgress[] = await res.json();
-      console.log('Progress data:', progressData);
+      //console.log('Progress data:', progressData);
 
 
       if (progressData.length === 1 && progressData[0].last_one) {

@@ -39,7 +39,7 @@ export default function EditProfile() {
         const getToken = async () => {
             const savedToken = await AsyncStorage.getItem('token'); 
             setToken(savedToken || '');  
-            console.log('Token:', savedToken);
+            //console.log('Token:', savedToken);
         };
 
         getToken();
@@ -57,7 +57,7 @@ export default function EditProfile() {
                 });
 
                 const data = await response.json();
-                console.log('Usuario:', data);
+                //console.log('Usuario:', data);
 
                 if (response.ok) {
                     setName(data.name || '');

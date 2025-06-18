@@ -29,7 +29,7 @@ export default function StoreScreen() {
     getToken();
   }, []);
 
-  console.log('storeService:', storeService);
+  //console.log('storeService:', storeService);
 
   
   useEffect(() => {
@@ -37,7 +37,7 @@ export default function StoreScreen() {
       try {
         const datas = await storeService.getProducts();
         setRewards(datas);
-        console.log('Rewards desde el backend:', datas);
+        //console.log('Rewards desde el backend:', datas);
       } catch (error) {
         console.error('Error al cargar rewards:', error);
       } finally {
@@ -58,7 +58,7 @@ export default function StoreScreen() {
     try {
       if (!selectedReward || !token) return;
 
-      console.log('Canjeando recompensa:', selectedReward);
+      //console.log('Canjeando recompensa:', selectedReward);
       
       const res = await fetch(`${API_URL}/user_rewards/redeem/${selectedReward.id}`, {
         method: 'POST',
@@ -71,7 +71,7 @@ export default function StoreScreen() {
           type: selectedReward.type,
           description: selectedReward.description,
           cost_in_vits: selectedReward.cost,
-          image_url: selectedReward.icon || 'https://example.com/recompensa.jpg',
+          image_url: selectedReward.image_url || 'https://example.com/recompensa.jpg',
         }),
       });
       await fetchTokenAndVits();
@@ -80,7 +80,7 @@ export default function StoreScreen() {
         throw new Error(`Error actualizando vits: ${res.status}`);
       }
 
-      console.log('Recompensa canjeada exitosamente:', selectedReward.name);
+      //console.log('Recompensa canjeada exitosamente:', selectedReward.name);
   
       setShowConfirmModal(false);
 

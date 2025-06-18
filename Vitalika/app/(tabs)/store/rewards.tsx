@@ -34,7 +34,7 @@ export default function MyRewardsScreen() {
   const loadUserRewards = async () => {
     try {
       if (!token) return;
-      console.log('Cargando recompensas del usuario con token:', token);
+      //console.log('Cargando recompensas del usuario con token:', token);
       const response = await fetch('https://vitalika.duckdns.org/api/v1/user_rewards/', {
         method: 'GET',
         headers: {
@@ -49,7 +49,7 @@ export default function MyRewardsScreen() {
 
       const data = await response.json();
       setUserRewards(data);
-      console.log('User rewards:', data); 
+      //console.log('User rewards:', data); 
       // Hacer fetch de cada recompensa con su reward_id
         const detailedRewards = await Promise.all(
         data.map(async (r: any) => {
@@ -80,7 +80,7 @@ export default function MyRewardsScreen() {
       // Filtramos nulls en caso de errores
       const filteredRewards = detailedRewards.filter(r => r !== null);
       setUserRewards(filteredRewards);
-      console.log('User rewards con detalles:', filteredRewards);
+      //console.log('User rewards con detalles:', filteredRewards);
   
     } catch (error) {
       console.error('Error al cargar recompensas del usuario:', error);

@@ -153,7 +153,7 @@ export default function Register() {
       });
 
       const registerData = await registerResponse.json();
-      console.log('Registro response:', registerData);
+      //console.log('Registro response:', registerData);
 
       if (!registerResponse.ok) {
         // extraemos el detail (puede ser string o un objeto)
@@ -185,13 +185,13 @@ export default function Register() {
       });
 
       const loginData = await loginResponse.json();
-      console.log('Login response:', loginData);
+      //console.log('Login response:', loginData);
 
       if (loginResponse.ok && loginData.access_token) {
         await AsyncStorage.setItem('token', loginData.access_token);
-        console.log('No hay progreso, creando nuevo snack...');
+        //console.log('No hay progreso, creando nuevo snack...');
         
-        console.log('Token:', loginData.access_token);
+        //console.log('Token:', loginData.access_token);
       
         // crear progreso inicial
         const createRes = await fetch(`${API_URL}/snack-progress/newsnack`, {

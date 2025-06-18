@@ -14,7 +14,7 @@ export function MoodSurveyModal({ visible, onClose, onSubmit }: MoodSurveyModalP
   const [energy, setEnergy] = useState(3);
 
   const handleSubmit = () => {
-    console.log({ mood, energy });
+    //console.log({ mood, energy });
     onSubmit(mood, energy);
     onClose(); 
   };

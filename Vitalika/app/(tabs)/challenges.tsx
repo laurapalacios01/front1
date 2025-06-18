@@ -45,12 +45,12 @@ export default function ChallengesScreen() {
     try {
       const progress = await streakService.ensureProgress();
       setStreak([progress]);
-      console.log('Respuesta del streak:', progress);
+      //console.log('Respuesta del streak:', progress);
 
       //buscar el streak vigente
       const detail = await streakService.getStreakById(progress.streak_id);
 
-      console.log('Detalle del streak:', detail);
+      //console.log('Detalle del streak:', detail);
 
       setChallenges([
         {
@@ -77,7 +77,7 @@ export default function ChallengesScreen() {
   const handleCompleteStreak = async () => {
     try {
       const updated = await streakService.markStreakAsCompleted();
-      console.log('Actualización del progreso de streak:', updated);
+      //console.log('Actualización del progreso de streak:', updated);
   
       // Si quieres refrescar los datos:
       await fetchStreak();
@@ -200,7 +200,7 @@ export default function ChallengesScreen() {
               ]}
               onPress={() => {
                 handleCompleteStreak();
-                console.log(`Ver detalles del reto: ${challenge.title}`);
+                //console.log(`Ver detalles del reto: ${challenge.title}`);
               }}
             >
               <Text style={styles.actionButtonText}>Completé el reto!</Text>
