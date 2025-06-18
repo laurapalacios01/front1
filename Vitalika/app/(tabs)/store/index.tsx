@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { storeService, Product } from '../../../src/services/storeService'; 
 import { RedeemConfirmModal } from '@/components/store/RedeemModal';
-import { API_URL } from '../../config';
+import { API_URL } from '../../../config';
 import MyRewardsScreen from '../store';
 
 

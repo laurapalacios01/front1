@@ -69,5 +69,8 @@
     "react-test-renderer": "18.3.1",
     "typescript": "^5.3.3"
   },
+  "resolutions": {
+  "react-async-hook": "2.0.0"
+  },
   "private": true
 }
