@@ -1,13 +1,23 @@
 import { View, Text, Pressable, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import logo from '../../assets/images/logo.png';
 import { useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import Animated, {
+  FadeInDown,
+  FadeInUp,
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+  Easing,
+} from 'react-native-reanimated';
+
 
 export default function AuthHome() {
   const router = useRouter();
+  const rotation = useSharedValue(0);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -18,6 +28,25 @@ export default function AuthHome() {
     };
     checkAuth();
   }, []);
+   // 2️⃣ Lanza la animación en cuanto monte el componente
+  useEffect(() => {
+    rotation.value = withRepeat(
+      withTiming(360, {
+        duration: 4000,
+        easing: Easing.linear,
+      }),
+      -1, // -1 = infinito
+    );
+  }, []);
+
+  // 3️⃣ Crea un estilo animado que aplica perspective + rotateY
+  const animatedLogoStyle = useAnimatedStyle(() => ({
+    transform: [
+      { perspective: 1000 }, // necesaria para que rotateY “parezca” 3D
+      { rotateY: `${rotation.value}deg` },
+    ],
+  }));
+
 
   return (
     <View style={styles.container}>
@@ -26,7 +55,10 @@ export default function AuthHome() {
         style={StyleSheet.absoluteFill}
       />
 
-      <Animated.View entering={FadeInDown.delay(200)} style={styles.logoContainer}>
+      <Animated.View
+        entering={FadeInDown.delay(200)}
+        style={[styles.logoContainer, animatedLogoStyle]}
+      >
         <Image source={logo} style={styles.logo} />
       </Animated.View>
 
