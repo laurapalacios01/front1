@@ -264,7 +264,7 @@ export default function EditProfile() {
             <View style={styles.section}>
 
                 <View style={styles.inputContainer}>
-                <Text style={styles.label}>Ciudad</Text>
+                <Text style={styles.label}>Región</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Ej: Santiago"
