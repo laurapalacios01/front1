@@ -5,37 +5,11 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useVits } from '@/hooks/useVits';
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { storeService, Product } from '../../src/services/storeService'; 
+import { storeService, Product } from '../../../src/services/storeService'; 
 import { RedeemConfirmModal } from '@/components/store/RedeemModal';
-import { API_URL } from '../../config';
+import { API_URL } from '../../../config';
+import MyRewardsScreen from '../store';
 
-
-
-const categories = [
-  {
-    id: 'recipes',
-    title: 'Recetas Saludables',
-    description: 'Accede a recetas fáciles y nutritivas',
-    icon: Gift,
-    color: '#66ca95',
-    items: [
-      {
-        id: 1,
-        title: 'Recetas Vegetarianas',
-        description: '10 recetas vegetarianas fáciles',
-        price: 100,
-        image: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
-      },
-      {
-        id: 2,
-        title: 'Postres Saludables',
-        description: 'Dulces sin azúcar refinada',
-        price: 80,
-        image: 'https://images.pexels.com/photos/1099680/pexels-photo-1099680.jpeg',
-      },
-    ],
-  },
-];
 
 export default function StoreScreen() {
   const { vits, fetchTokenAndVits } = useVits();
@@ -75,6 +49,7 @@ export default function StoreScreen() {
   }, []);
 
   const handleOpenRedeem = (reward: { id: string, name: string, cost: number, type: string, description: string, image_url: string }) => {
+
     setSelectedReward(reward);
     setShowConfirmModal(true);
   };
@@ -108,6 +83,8 @@ export default function StoreScreen() {
       console.log('Recompensa canjeada exitosamente:', selectedReward.name);
   
       setShowConfirmModal(false);
+
+
     } catch (error) {
       console.error('Error al canjear recompensa:', error);
     }
@@ -155,7 +132,11 @@ export default function StoreScreen() {
               style={styles.itemCard}
             >
               <Image
-                source={{ uri: reward.image_url || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg' }}
+                source={{
+                  uri: reward.image_url
+                    ? `https://vitalika.duckdns.org/api/v1/utils/get-image?filename=${reward.image_url}&folder=reward-assets`
+                    : 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
+                }}
                 style={styles.itemImage}
               />
               <View style={styles.itemContent}>

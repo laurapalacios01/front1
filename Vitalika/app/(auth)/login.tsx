@@ -54,10 +54,12 @@ export default function Login() {
         router.replace('/(tabs)');
       } else {
         alert('Correo o contraseña incorrectos');
+        setLoading(false);
       }
     } catch (error) {
       console.error('Login error:', error);
       alert('Error al conectar con el servidor');
+      setLoading(false);
     }
   };
 
