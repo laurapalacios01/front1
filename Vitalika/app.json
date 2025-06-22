@@ -12,6 +12,8 @@
       "supportsTablet": true
     },
     "android": {
+      "permissions": ["NOTIFICATIONS","RECEIVE_BOOT_COMPLETED"],
+      "useNextNotificationsApi": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/app-icon.png",
         "backgroundColor": "#ffffff"

@@ -13,7 +13,10 @@ import Animated, {
   withTiming,
   Easing,
 } from 'react-native-reanimated';
-
+import {
+  requestPermissions,
+  scheduleDailyReminders,
+} from '../../utils/notifications';
 
 export default function AuthHome() {
   const router = useRouter();
@@ -28,6 +31,19 @@ export default function AuthHome() {
     };
     checkAuth();
   }, []);
+
+   // Configurar notificaciones
+  useEffect(() => {
+    (async () => {
+      // pide permiso
+      const granted = await requestPermissions();
+      // si te lo conceden, programa tus dos recordatorios
+      if (granted) {
+        await scheduleDailyReminders();
+      }
+    })();
+  }, []);
+
    // 2️⃣ Lanza la animación en cuanto monte el componente
   useEffect(() => {
     rotation.value = withRepeat(
