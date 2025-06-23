@@ -32,14 +32,15 @@ export default function AuthHome() {
     checkAuth();
   }, []);
 
-   // Configurar notificaciones
   useEffect(() => {
     (async () => {
-      // pide permiso
       const granted = await requestPermissions();
-      // si te lo conceden, programa tus dos recordatorios
-      if (granted) {
+      if (!granted) return;
+
+      const already = await AsyncStorage.getItem('reminders_scheduled');
+      if (!already) {
         await scheduleDailyReminders();
+        await AsyncStorage.setItem('reminders_scheduled', 'true');
       }
     })();
   }, []);

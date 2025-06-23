@@ -38,57 +38,50 @@ export async function requestPermissions(): Promise<boolean> {
   return true;
 }
 
-/**
- * 2️⃣ Cancela todos los recordatorios programados.
- */
 export async function cancelAllReminders(): Promise<void> {
   if (Platform.OS === 'web') {
     return;
   }
   await Notifications.cancelAllScheduledNotificationsAsync();
 }
-
-/**
- * 3️⃣ Programa recordatorios diarios (por ejemplo 2:30 AM para probar).
- */
 export async function scheduleDailyReminders(): Promise<void> {
-  if (Platform.OS === 'web') {
-    return;
-  }
+  if (Platform.OS === 'web') return;
 
-  // Primero cancela cualquier programación previa
-  await cancelAllReminders();
+  // 1️⃣ Cancela solo la primera vez (si quieres permitir re-agendar manualmente)
+  await Notifications.cancelAllScheduledNotificationsAsync();
 
-  // En Android, asegúrate de crear el canal antes de programar
+  // 2️⃣ Crea canal Android
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'Default',
+      name:       'Default',
       importance: Notifications.AndroidImportance.HIGH,
-      sound: 'default',
+      sound:      'default',
     });
   }
 
   const times = [
-    { hour: 23, minute: 55 },   
-    { hour: 0, minute: 30 },  
-    { hour: 0, minute: 0 },    
+    { hour: 0, minute: 40 },  
+    { hour: 1, minute: 0 },  
+    { hour: 1,  minute: 10 }, 
   ] as const;
 
-  for (const t of times) {
-    const trigger = {
+   for (const t of times) {
+    const trigger: Notifications.CalendarTriggerInput = {
+      type:    Notifications.SchedulableTriggerInputTypes.CALENDAR,  
       hour:    t.hour,
       minute:  t.minute,
       repeats: true,
-      channelId: 'default',     
-    } as any;
+    };
 
     await Notifications.scheduleNotificationAsync({
       content: {
         title: '¡Hora de Vitalika!',
         body:  'Pasa por la app y sigue activo tu progreso 💪',
-        sound: true,
+        sound: 'default',
+        // @ts-ignore (si tus defs no incluyen android aquí)
+        android: { channelId: 'default' },
       },
-      trigger,                 
+      trigger,
     });
   }
 }
