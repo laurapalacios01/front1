@@ -1,13 +1,24 @@
-import * as Notifications from 'expo-notifications';
+// utils/notifications.ts
 import * as Device from 'expo-device';
 import { Platform } from 'react-native';
+
+import * as Notifications from 'expo-notifications';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert:   true,
+    shouldPlaySound:   true,
+    shouldSetBadge:    false,
+    shouldShowBanner:  true,   
+    shouldShowList:    true,   
+  }),
+});
 
 /**
  * 1️⃣ Pide permiso al usuario para mostrar notificaciones.
  */
 export async function requestPermissions(): Promise<boolean> {
   if (Platform.OS === 'web') {
-    // no hacemos nada en web
     return false;
   }
   if (!Device.isDevice) {
@@ -32,7 +43,7 @@ export async function requestPermissions(): Promise<boolean> {
  */
 export async function cancelAllReminders(): Promise<void> {
   if (Platform.OS === 'web') {
-    return; // nada que hacer
+    return;
   }
   await Notifications.cancelAllScheduledNotificationsAsync();
 }
@@ -48,24 +59,36 @@ export async function scheduleDailyReminders(): Promise<void> {
   // Primero cancela cualquier programación previa
   await cancelAllReminders();
 
-  // Para pruebas 2:30 AM, luego vuelves a [12:00,18:00]
-  const times = [{ hour: 2, minute: 30 }] as const;
+  // En Android, asegúrate de crear el canal antes de programar
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('default', {
+      name: 'Default',
+      importance: Notifications.AndroidImportance.HIGH,
+      sound: 'default',
+    });
+  }
+
+  const times = [
+    { hour: 23, minute: 0 },   // 11:00 PM
+    { hour: 23, minute: 30 },  // 11:30 PM
+    { hour: 0, minute: 0 },    // 12:00 AM (medianoche)
+  ] as const;
 
   for (const t of times) {
-    // casteamos a any para que TS acepte el trigger
     const trigger = {
-      hour: t.hour,
-      minute: t.minute,
+      hour:    t.hour,
+      minute:  t.minute,
       repeats: true,
+      channelId: 'default',     
     } as any;
 
     await Notifications.scheduleNotificationAsync({
       content: {
         title: '¡Hora de Vitalika!',
-        body: 'Pasa por la app y sigue activo tu progreso 💪',
+        body:  'Pasa por la app y sigue activo tu progreso 💪',
         sound: true,
       },
-      trigger,
+      trigger,                 
     });
   }
 }
