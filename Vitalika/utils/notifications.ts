@@ -69,9 +69,9 @@ export async function scheduleDailyReminders(): Promise<void> {
   }
 
   const times = [
-    { hour: 23, minute: 0 },   // 11:00 PM
-    { hour: 23, minute: 30 },  // 11:30 PM
-    { hour: 0, minute: 0 },    // 12:00 AM (medianoche)
+    { hour: 23, minute: 55 },   
+    { hour: 0, minute: 30 },  
+    { hour: 0, minute: 0 },    
   ] as const;
 
   for (const t of times) {
