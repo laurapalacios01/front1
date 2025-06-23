@@ -61,9 +61,9 @@ export async function scheduleDailyReminders(): Promise<void> {
   
   const now = new Date();
   const times = [ 
-    { hour: 1, minute: 0 },  
-    { hour: 1,  minute: 25 }, 
-    { hour: 8,  minute: 0 }, 
+    { hour: 19, minute: 55 },  
+    { hour: 20,  minute: 15 }, 
+    { hour: 20,  minute: 25 }, 
     { hour: now.getHours(), minute: now.getMinutes() + 2 }, // en 2 minutos
   ] as const;
 

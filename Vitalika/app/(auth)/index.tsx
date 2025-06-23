@@ -17,11 +17,13 @@ import {
   requestPermissions,
   scheduleDailyReminders,
 } from '../../utils/notifications';
+import * as Notifications from 'expo-notifications';
 
 export default function AuthHome() {
   const router = useRouter();
   const rotation = useSharedValue(0);
 
+  // 1. Hook para verificar si el usuario ya está logueado
   useEffect(() => {
     const checkAuth = async () => {
       const token = await AsyncStorage.getItem('token');
@@ -32,20 +34,58 @@ export default function AuthHome() {
     checkAuth();
   }, []);
 
+  // 2. Hook para manejar la lógica de notificaciones CON DEPURACIÓN
   useEffect(() => {
     (async () => {
-      const granted = await requestPermissions();
-      if (!granted) return;
+      console.log("========================================");
+      console.log("🚀 INICIANDO FLUJO DE NOTIFICACIONES 🚀");
 
-      const already = await AsyncStorage.getItem('reminders_scheduled');
-      if (!already) {
+      try {
+        const granted = await requestPermissions();
+        if (!granted) {
+          console.warn("⚠️  Permiso de notificaciones DENEGADO por el usuario.");
+          console.log("========================================");
+          return;
+        }
+        console.log("✅ Permiso de notificaciones CONCEDIDO.");
+
+        const already = await AsyncStorage.getItem('reminders_scheduled');
+        if (already) {
+          console.log("👍 Los recordatorios ya estaban agendados. No se hará nada.");
+          const existingNotifications = await Notifications.getAllScheduledNotificationsAsync();
+          console.log(`🔎 Verificación: Existen ${existingNotifications.length} notificaciones en el sistema.`);
+          console.log("========================================");
+          return;
+        }
+
+        console.log("⏰ Agendando recordatorios por primera vez...");
         await scheduleDailyReminders();
+        console.log("✅ Función scheduleDailyReminders() ejecutada. Verificando ahora...");
+
+        const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+        
+        console.log("--- RESULTADO DE LA VERIFICACIÓN ---");
+        if (scheduled.length > 0) {
+          console.log(`🎉 ¡ÉXITO! Se encontraron ${scheduled.length} notificaciones agendadas:`);
+          console.log(JSON.stringify(scheduled, null, 2));
+        } else {
+          console.error("❌ ¡FALLO! El array de notificaciones agendadas está VACÍO.");
+          console.error("Esto significa que scheduleDailyReminders() no agendó nada.");
+        }
+        console.log("------------------------------------");
+
         await AsyncStorage.setItem('reminders_scheduled', 'true');
+        console.log("✅ Flag 'reminders_scheduled' guardado en AsyncStorage.");
+
+      } catch (error) {
+        console.error("🔥 ¡ERROR CATASTRÓFICO DURANTE EL PROCESO! 🔥", error);
       }
+      
+      console.log("========================================");
     })();
   }, []);
 
-   // 2️⃣ Lanza la animación en cuanto monte el componente
+  // 3. Hook para la animación del logo
   useEffect(() => {
     rotation.value = withRepeat(
       withTiming(360, {
@@ -56,10 +96,9 @@ export default function AuthHome() {
     );
   }, []);
 
-  // 3️⃣ Crea un estilo animado que aplica perspective + rotateY
   const animatedLogoStyle = useAnimatedStyle(() => ({
     transform: [
-      { perspective: 1000 }, // necesaria para que rotateY “parezca” 3D
+      { perspective: 1000 },
       { rotateY: `${rotation.value}deg` },
     ],
   }));
