@@ -34,8 +34,9 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
             <View style={styles.metadataItem}>
               <Clock size={16} color="#666666" />
               <Text style={styles.metadataText}>
-                {activity.duration} min
+                {activity.duration === 0 ? 'Sin tiempo' : `${activity.duration} min`}
               </Text>
+
             </View>
             <View style={styles.metadataItem}>
               <Dumbbell size={16} color={getDifficultyColor(activity.difficulty)} />

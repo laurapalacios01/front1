@@ -34,17 +34,12 @@ const CIRCLE_SIZE = Math.min(width * 0.22, 90);
 const STAGE_HEIGHT = height * 1.2;
 const HEADER_HEIGHT = Platform.OS === 'web' ? 120 : 140;
 
-const positions = calculatePositions();
-
 export default function MapScreen() {
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const { vits, isAnimating } = useVits();
   const { snackStreak } = useSnackStreak();
   const { progress, loading, resetProgress } = useActivityProgress();
   const scrollRef = useRef<ScrollView>(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
-
-
 
   const getActivityStatus = (activity: any) => {
     if (activity.completed) return 'completed';
@@ -66,11 +61,16 @@ export default function MapScreen() {
       }
     }
   }, [loading, progress, HEADER_HEIGHT]);  
-  
+
+  const maxActivityY = Math.max(...progress.activities.map(a => a.position?.y || 0));
+  const mapHeight = maxActivityY + 400;
 
   const renderPaths = (activities: any[]) => {
     return activities.slice(0, -1).map((activity, index) => {
       const nextActivity = activities[index + 1];
+
+      if (!activity.position || !nextActivity?.position) return null;
+
       const activityStatus = getActivityStatus(activity);
       const color = activityStatus === 'locked' ? '#e5e5e5' : '#66ca95';
 
@@ -103,8 +103,7 @@ export default function MapScreen() {
 
   return (
     <TouchableWithoutFeedback onPress={() => setSelectedActivity(null)}>
-      <View style={{ flex: 1}}>
-
+      <View style={styles.container}>
         <LinearGradient
           colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
           style={StyleSheet.absoluteFill}
@@ -114,70 +113,69 @@ export default function MapScreen() {
           vits={vits} 
           streak={snackStreak || 0} 
         />
-        <View style={styles.stageContainer}>
-        </View>
   
         <ScrollView
           ref={scrollRef}
-          style={styles.container}
+          style={styles.scrollContainer}
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={[styles.scrollContent, {minHeight: mapHeight}]}
         >
+
           {isAnimating && (
             <VitsReward amount={50} onComplete={() => {}} />
           )}
   
-          <View style={styles.stageContainer}>
-            <View style={styles.mapContainer}>
-              <Svg style={StyleSheet.absoluteFill} height={STAGE_HEIGHT}>
-                {renderPaths(progress.activities)}
-              </Svg>
-  
-              {progress.activities.map((activity) => {
-                const activityStatus = getActivityStatus(activity);
-                const colorSet = getCategoryColor(activity.category, activityStatus);
-                const isActive = activityStatus === 'active';
-                const isCompleted = activityStatus === 'completed';
-  
-                return (
-                  <Animated.View
-                    key={activity.progress_id}
-                    entering={FadeInDown}
-                    style={[
-                      styles.activityContainer,
-                      {
-                        position: 'absolute',
-                        left: activity.position?.x || 100,
-                        top: activity.position?.y || 100,
-                        zIndex: selectedActivity === activity.progress_id ? 2 : 1,
-                      },
-                    ]}
-                  >
-                    {isCompleted && (
-                      <View style={styles.completedBadge}>
-                        <CheckCircle2 size={24} color="#66ca95" fill="#66ca95" />
-                      </View>
-                    )}
-                    <ActivityButton
+          <View style={styles.mapContainer}>
+            <Svg style={StyleSheet.absoluteFill} height={mapHeight}>
+              {renderPaths(progress.activities)}
+            </Svg>
+
+            {progress.activities.map((activity, index) => {
+              const activityStatus = getActivityStatus(activity);
+              const colorSet = getCategoryColor(activity.category, activityStatus);
+              const isActive = activityStatus === 'active';
+              const isCompleted = activityStatus === 'completed';
+
+
+              return (
+                <Animated.View
+                  key={activity.progress_id}
+                  entering={FadeInDown}
+                  style={[
+                    styles.activityContainer,
+                    {
+                      position: 'absolute',
+                      left: activity.position?.x || 100,
+                      top: activity.position?.y || 100,
+                      zIndex: selectedActivity === activity.progress_id ? 2 : 1,
+                    },
+                  ]}
+                >
+                  {isCompleted && (
+                    <View style={styles.completedBadge}>
+                      <CheckCircle2 size={24} color="#66ca95" fill="#66ca95" />
+                    </View>
+                  )}
+                  <ActivityButton
+                    activity={{ ...activity }}
+                    isActive={isActive}
+                    colorSet={colorSet}
+                    onPress={() => {
+                      setSelectedActivity(
+                        selectedActivity === activity.progress_id ? null : activity.progress_id
+                      );
+                    }}
+                  />
+                  {selectedActivity === activity.progress_id && (
+                    <ActivityTooltip
                       activity={{ ...activity }}
-                      isActive={isActive}
-                      colorSet={colorSet}
-                      onPress={() => {
-                        setSelectedActivity(
-                          selectedActivity === activity.progress_id ? null : activity.progress_id
-                        );
-                      }}
+                      getDifficultyColor={getDifficultyColor}
                     />
-                    {selectedActivity === activity.progress_id && (
-                      <ActivityTooltip
-                        activity={{ ...activity }}
-                        getDifficultyColor={getDifficultyColor}
-                      />
-                    )}
+                  )}
                   </Animated.View>
                 );
               })}
             </View>
-          </View>
         </ScrollView>
       </View>
     </TouchableWithoutFeedback>
@@ -187,29 +185,7 @@ export default function MapScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
-  },
-  resetButton: {
-    position: 'absolute',
-    top: 120,
-    right: 24,
-    backgroundColor: '#ff4444',
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    borderRadius: 20,
-    gap: 8,
-    zIndex: 10,
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-  },
-  resetButtonText: {
-    color: '#ffffff',
-    fontSize: 14,
-    fontFamily: 'Poppins-SemiBold',
+    backgroundColor: '#f8fafc',
   },
   stageContainer: {
     marginBottom: 32,
@@ -234,14 +210,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontFamily: 'Poppins-Bold',
     color: '#ffffff',
-  },
-  mapContainer: {
-    minHeight: STAGE_HEIGHT + 300,
-    paddingBottom: 200,
-    position: 'relative',
-  },
-  activityContainer: {
-    alignItems: 'center',
   },
   completedBadge: {
     position: 'absolute',
@@ -272,6 +240,35 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
+  },
+  scrollContainer: {
+    flex: 1,
+    marginTop: HEADER_HEIGHT,
+  },
+  scrollContent: {
+    paddingBottom: 100,
+  },
+  mapContainer: {
+    minHeight: STAGE_HEIGHT,
+    position: 'relative',
+    paddingHorizontal: 20,
+  },
+  activityContainer: {
+    alignItems: 'center',
+  },
+  activityButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+  },
+  activeButton: {
+    elevation: 12,
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
   },
   
 });
