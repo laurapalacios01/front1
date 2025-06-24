@@ -1,3 +1,4 @@
+// Vitalika/app/(auth)/index.tsx
 import { View, Text, Pressable, StyleSheet, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -34,65 +35,48 @@ export default function AuthHome() {
     checkAuth();
   }, []);
 
-  // 2. Hook para manejar la lógica de notificaciones CON DEPURACIÓN
+  // 2️⃣ Sólo a la primera apertura, pide permiso y agenda
   useEffect(() => {
     (async () => {
-      console.log("========================================");
-      console.log("🚀 INICIANDO FLUJO DE NOTIFICACIONES 🚀");
+      console.log('========================================');
+      console.log('🚀 Flujo de notificaciones Iniciado');
 
-      try {
-        const granted = await requestPermissions();
-        if (!granted) {
-          console.warn("⚠️  Permiso de notificaciones DENEGADO por el usuario.");
-          console.log("========================================");
-          return;
-        }
-        console.log("✅ Permiso de notificaciones CONCEDIDO.");
+      const granted = await requestPermissions();
+      if (!granted) {
+        console.warn('⚠️  Permiso DENEGADO');
+        console.log('========================================');
+        return;
+      }
+      console.log('✅ Permiso concedido');
 
-        const already = await AsyncStorage.getItem('reminders_scheduled');
-        if (already) {
-          console.log("👍 Los recordatorios ya estaban agendados. No se hará nada.");
-          const existingNotifications = await Notifications.getAllScheduledNotificationsAsync();
-          console.log(`🔎 Verificación: Existen ${existingNotifications.length} notificaciones en el sistema.`);
-          console.log("========================================");
-          return;
-        }
-
-        console.log("⏰ Agendando recordatorios por primera vez...");
-        await scheduleDailyReminders();
-        console.log("✅ Función scheduleDailyReminders() ejecutada. Verificando ahora...");
-
+      // Flag en AsyncStorage para no agendar de nuevo
+      const already = await AsyncStorage.getItem('reminders_scheduled');
+      if (already) {
+        console.log('👍 Recordatorios ya estaban agendados. Listando ahora:');
         const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-        
-        console.log("--- RESULTADO DE LA VERIFICACIÓN ---");
-        if (scheduled.length > 0) {
-          console.log(`🎉 ¡ÉXITO! Se encontraron ${scheduled.length} notificaciones agendadas:`);
-          console.log(JSON.stringify(scheduled, null, 2));
-        } else {
-          console.error("❌ ¡FALLO! El array de notificaciones agendadas está VACÍO.");
-          console.error("Esto significa que scheduleDailyReminders() no agendó nada.");
-        }
-        console.log("------------------------------------");
+        console.log(`🔎 Hay ${scheduled.length} notificaciones agendadas:`);
+        console.log(JSON.stringify(scheduled, null, 2));
+      } else {
+        console.log('⏰ Agendando recordatorios por PRIMERA vez…');
+        await scheduleDailyReminders();
+
+        const all = await Notifications.getAllScheduledNotificationsAsync();
+        console.log(`🔎 Encontradas ${all.length} notificaciones agendadas:`);
+        console.log(JSON.stringify(all, null, 2));
 
         await AsyncStorage.setItem('reminders_scheduled', 'true');
-        console.log("✅ Flag 'reminders_scheduled' guardado en AsyncStorage.");
-
-      } catch (error) {
-        console.error("🔥 ¡ERROR CATASTRÓFICO DURANTE EL PROCESO! 🔥", error);
+        console.log("✅ Flag 'reminders_scheduled' guardado");
       }
-      
-      console.log("========================================");
+
+      console.log('========================================');
     })();
   }, []);
 
-  // 3. Hook para la animación del logo
+  // 3️⃣ Animación del logo
   useEffect(() => {
     rotation.value = withRepeat(
-      withTiming(360, {
-        duration: 4000,
-        easing: Easing.linear,
-      }),
-      -1, // -1 = infinito
+      withTiming(360, { duration: 4000, easing: Easing.linear }),
+      -1
     );
   }, []);
 
@@ -103,37 +87,23 @@ export default function AuthHome() {
     ],
   }));
 
-
   return (
     <View style={styles.container}>
       <LinearGradient
         colors={['rgba(71, 113, 183, 0.1)', 'rgba(212, 98, 148, 0.1)']}
         style={StyleSheet.absoluteFill}
       />
-
-      <Animated.View
-        entering={FadeInDown.delay(200)}
-        style={[styles.logoContainer, animatedLogoStyle]}
-      >
+      <Animated.View entering={FadeInDown.delay(200)} style={[styles.logoContainer, animatedLogoStyle]}>
         <Image source={logo} style={styles.logo} />
       </Animated.View>
-
       <Animated.View entering={FadeInUp.delay(400)} style={styles.contentContainer}>
         <Text style={styles.title}>Bienvenido a Vitalika</Text>
         <Text style={styles.subtitle}>Activa tu vitalidad</Text>
-
         <View style={styles.buttonContainer}>
-          <Pressable
-            style={[styles.button, styles.login]}
-            onPress={() => router.push('/login')}
-          >
+          <Pressable style={[styles.button, styles.login]} onPress={() => router.push('/login')}>
             <Text style={[styles.buttonText, styles.loginText]}>Iniciar sesión</Text>
           </Pressable>
-
-          <Pressable
-            style={[styles.button, styles.register]}
-            onPress={() => router.push('/register')}
-          >
+          <Pressable style={[styles.button, styles.register]} onPress={() => router.push('/register')}>
             <Text style={styles.buttonText}>Registrarse</Text>
           </Pressable>
         </View>
@@ -141,7 +111,6 @@ export default function AuthHome() {
     </View>
   );
 }
-
 
 const styles = StyleSheet.create({
   container: {
