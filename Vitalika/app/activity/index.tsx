@@ -21,7 +21,7 @@ const isValidImage = (filename: string | null | undefined) => {
 export default function ActivityScreen() {
   const router = useRouter();
   const { id, progress_id, name, description, area, duration, icon, last_one } = useLocalSearchParams();
-  console.log(icon, "icon de activity screen");
+  //console.log(icon, "icon de activity screen");
 
   const [activityCompleted, setActivityCompleted] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
