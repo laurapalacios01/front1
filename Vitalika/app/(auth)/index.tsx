@@ -37,40 +37,39 @@ export default function AuthHome() {
 
   // 2️⃣ Sólo a la primera apertura, pide permiso y agenda
   useEffect(() => {
-    (async () => {
+  (async () => {
+    console.log('========================================');
+    console.log('🚀 Flujo de notificaciones Iniciado');
+
+    const granted = await requestPermissions();
+    if (!granted) {
+      console.warn('⚠️  Permiso DENEGADO');
       console.log('========================================');
-      console.log('🚀 Flujo de notificaciones Iniciado');
+      return;
+    }
+    console.log('✅ Permiso concedido');
 
-      const granted = await requestPermissions();
-      if (!granted) {
-        console.warn('⚠️  Permiso DENEGADO');
-        console.log('========================================');
-        return;
-      }
-      console.log('✅ Permiso concedido');
+    const already = await AsyncStorage.getItem('reminders_scheduled');
+    if (already) {
+      console.log('👍 Recordatorios ya estaban agendados. Listando:');
+      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+      console.log(`🔎 Hay ${scheduled.length} notificaciones agendadas:`);
+      console.log(JSON.stringify(scheduled, null, 2));
+    } else {
+      console.log('⏰ Agendando recordatorios por PRIMERA vez…');
+      await scheduleDailyReminders();
 
-      // Flag en AsyncStorage para no agendar de nuevo
-      const already = await AsyncStorage.getItem('reminders_scheduled');
-      if (already) {
-        console.log('👍 Recordatorios ya estaban agendados. Listando ahora:');
-        const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-        console.log(`🔎 Hay ${scheduled.length} notificaciones agendadas:`);
-        console.log(JSON.stringify(scheduled, null, 2));
-      } else {
-        console.log('⏰ Agendando recordatorios por PRIMERA vez…');
-        await scheduleDailyReminders();
+      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+      console.log(`🔎 Se encontraron ${scheduled.length} notificaciones agendadas:`);
+      console.log(JSON.stringify(scheduled, null, 2));
 
-        const all = await Notifications.getAllScheduledNotificationsAsync();
-        console.log(`🔎 Encontradas ${all.length} notificaciones agendadas:`);
-        console.log(JSON.stringify(all, null, 2));
+      await AsyncStorage.setItem('reminders_scheduled', 'true');
+      console.log("✅ Flag 'reminders_scheduled' guardado");
+    }
 
-        await AsyncStorage.setItem('reminders_scheduled', 'true');
-        console.log("✅ Flag 'reminders_scheduled' guardado");
-      }
-
-      console.log('========================================');
-    })();
-  }, []);
+    console.log('========================================');
+  })();
+}, []);
 
   // 3️⃣ Animación del logo
   useEffect(() => {

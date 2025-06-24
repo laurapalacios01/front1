@@ -17,6 +17,8 @@
         "RECEIVE_BOOT_COMPLETED"
       ],
       "useNextNotificationsApi": true,
+      "plugins": [
+      "expo-notifications"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/app-icon.png",
         "backgroundColor": "#ffffff"
