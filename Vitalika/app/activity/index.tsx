@@ -12,10 +12,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakService } from '../../src/services/streakService';
 import { API_URL } from '../../config';
 
+const isValidImage = (filename: string | null | undefined) => {
+  if (!filename) return false;
+  const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+  return validExtensions.some(ext => filename.toLowerCase().endsWith(ext));
+};
 
 export default function ActivityScreen() {
   const router = useRouter();
   const { id, progress_id, name, description, area, duration, icon, last_one } = useLocalSearchParams();
+  console.log(icon, "icon de activity screen");
 
   const [activityCompleted, setActivityCompleted] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -29,6 +35,7 @@ export default function ActivityScreen() {
   const [energy, setEnergy] = useState<number | null>(null);
   const [mood, setMood] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<number | null>(null);
+  const iconParam = Array.isArray(icon) ? icon[0] : icon;
 
   
   const [currentActivity, setCurrentActivity] = useState<any>({
@@ -38,7 +45,7 @@ export default function ActivityScreen() {
     description,
     area,
     duration,
-    icon: icon
+    icon: icon && isValidImage(iconParam)
       ? `${API_URL}/utils/get-image?filename=${icon}&folder=Snacks-assets`
       : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
   });
@@ -64,7 +71,7 @@ export default function ActivityScreen() {
 
   const handleFeedbackSubmit = async (feedback: number) => {
     const token = await AsyncStorage.getItem('token');
-    //console.log("token", token);
+
 
     setShowFeedback(false);
     setShowReward(true);
@@ -190,14 +197,14 @@ export default function ActivityScreen() {
             description: snack.description,
             category: snack.area,
             duration: snack.duration,
-            icon: snack.icon
+            icon: snack.icon && isValidImage(snack.icon)
               ? `${API_URL}/utils/get-image?filename=${icon}&folder=Snacks-assets`
               : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
             completed: progress.completed,
             visibility: progress.visibility,
             //cambiar por imagen del snack
           });
-          console.log('Nueva actividad establecida:', currentActivity);
+          //console.log('Nueva actividad establecida:', currentActivity.icon);
           loadProgress()
         } else {
           console.error('Error al obtener la nueva actividad:', snackRes.status);

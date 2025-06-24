@@ -6,6 +6,7 @@ import {
   Dimensions,
   Text,
   Pressable,
+  Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, useEffect, useRef } from 'react';
@@ -17,17 +18,21 @@ import { calculatePositions } from '@/data/stages';
 import { ActivityButton } from '@/components/map/ActivityButton';
 import { ActivityTooltip } from '@/components/map/ActivityTooltip';
 import { StatsBar } from '@/components/map/StatsBar';
-import { InstructionsModal } from '@/components/map/InstructionsModal';
 import { getCategoryColor, getDifficultyColor } from '@/utils/colors';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
 import { useVits } from '@/hooks/useVits';
 import { VitsReward } from '@/components/VitsReward';
 import { useRouter } from 'expo-router';
 import { useSnackStreak } from '@/hooks/useSnackStreaks';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const { width } = Dimensions.get('window');
-const CIRCLE_SIZE = 90;
-const STAGE_HEIGHT = 800;
+const { width, height } = Dimensions.get('window');
+//const CIRCLE_SIZE = 90;
+//const STAGE_HEIGHT = 800;
+
+const CIRCLE_SIZE = Math.min(width * 0.22, 90);
+const STAGE_HEIGHT = height * 1.2;
+const HEADER_HEIGHT = Platform.OS === 'web' ? 120 : 140;
 
 const positions = calculatePositions();
 
@@ -36,34 +41,10 @@ export default function MapScreen() {
   const { vits, isAnimating } = useVits();
   const { snackStreak } = useSnackStreak();
   const { progress, loading, resetProgress } = useActivityProgress();
-  const router = useRouter();
   const scrollRef = useRef<ScrollView>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
 
 
-  /*useEffect(() => {
-    checkFirstTime();
-  }, []);*/
-
-  /*const checkFirstTime = async () => {
-    try {
-      const hasSeenInstructions = await AsyncStorage.getItem('hasSeenInstructions');
-      if (!hasSeenInstructions) {
-        setShowFirstTimeInstructions(true);
-      }
-    } catch (error) {
-      console.error('Error checking first time status:', error);
-    }
-  };*/
-
-  /*const handleFirstTimeClose = async () => {
-    try {
-      await AsyncStorage.setItem('hasSeenInstructions', 'true');
-      setShowFirstTimeInstructions(false);
-    } catch (error) {
-      console.error('Error saving instructions status:', error);
-    }
-  };*/
 
   const getActivityStatus = (activity: any) => {
     if (activity.completed) return 'completed';
@@ -77,14 +58,14 @@ export default function MapScreen() {
         (a) => getActivityStatus(a) === 'active'
       );
       if (activeActivity) {
-        const offsetY = (activeActivity.position?.y || 0) - headerHeight - 40; // pequeño margen visual
+        const offsetY = (activeActivity.position?.y || 0) - HEADER_HEIGHT - 40; // pequeño margen visual
         scrollRef.current.scrollTo({
           y: offsetY > 0 ? offsetY : 0,
           animated: true,
         });
       }
     }
-  }, [loading, progress, headerHeight]);  
+  }, [loading, progress, HEADER_HEIGHT]);  
   
 
   const renderPaths = (activities: any[]) => {
@@ -107,7 +88,7 @@ export default function MapScreen() {
           key={`path-${index}`}
           d={`M ${startX} ${startY} Q ${controlX} ${controlY} ${endX} ${endY}`}
           stroke={color}
-          strokeWidth="3"
+          strokeWidth={width * 0.008}
           strokeDasharray={activityStatus === 'locked' ? '5,5' : '0'}
           fill="none"
         />
