@@ -7,7 +7,6 @@ import { ChangeActivityModal } from '../../components/activity/ChangeActivityMod
 import { MoodSurveyModal } from '../../components/activity/PollModal';
 import { VitsReward } from '@/components/VitsReward';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
-import { useVits } from '@/hooks/useVits';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakService } from '../../src/services/streakService';
 import { API_URL } from '../../config';
@@ -20,20 +19,18 @@ const isValidImage = (filename: string | null | undefined) => {
 
 export default function ActivityScreen() {
   const router = useRouter();
-  const { id, progress_id, name, description, area, duration, icon, last_one } = useLocalSearchParams();
-  //console.log(icon, "icon de activity screen");
+  const { id, progress_id, name, description, area, duration, icon, last_one, ask_mood} = useLocalSearchParams();
 
   const [activityCompleted, setActivityCompleted] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
   const [showChangeActivity, setShowChangeActivity] = useState(false);
-  const { addVits } = useVits();
   const [showReward, setShowReward] = useState(false);
   const [showMoodModalBeforeFeedback, setShowMoodModalBeforeFeedback] = useState(false);
 
   const { loadProgress } = useActivityProgress();
 
-  const [energy, setEnergy] = useState<number | null>(null);
   const [mood, setMood] = useState<number | null>(null);
+  const shouldAskMood = ask_mood?.toString().toLowerCase() === 'true';
   const [feedback, setFeedback] = useState<number | null>(null);
   const iconParam = Array.isArray(icon) ? icon[0] : icon;
 
@@ -60,27 +57,23 @@ export default function ActivityScreen() {
   }, []);
 
   const handleComplete = () => {
-    setShowMoodModalBeforeFeedback(true);
-  };
-
-  const handlePreFeedbackMoodSubmit = () => {
-    setShowMoodModalBeforeFeedback(false);
-    setShowFeedback(true);
+    if (shouldAskMood) {
+      setShowMoodModalBeforeFeedback(true);
+    } else {
+      setShowFeedback(true);
+    }
   };
   
 
   const handleFeedbackSubmit = async (feedback: number) => {
     const token = await AsyncStorage.getItem('token');
-
-
     setShowFeedback(false);
     setShowReward(true);
     //addVits(50);
   
     // Espera animación y vuelve al tab
     try {
-      //console.log("feedback", feedback, "energy", energy, "mood", mood);
-      if (feedback !== null || energy !== null || mood !== null) {
+      if (feedback !== null || mood !== null) {
         const resEval = await fetch(`${API_URL}/snack-progress/${progress_id}/evaluate`, {
           method: 'PATCH',
           headers: {
@@ -89,7 +82,6 @@ export default function ActivityScreen() {
           },
           body: JSON.stringify({
             evaluation: feedback,
-            user_energy: energy,
             user_mood: mood,
           }),
         });
@@ -97,15 +89,12 @@ export default function ActivityScreen() {
         if (!resEval.ok) {
           console.error('Error al enviar evaluación:', resEval.status);
         }
-        //console.log('Evaluación enviada con éxito:', resEval);
       }
       
 
 
       // ACA revisar si hay que crear más actividades
       if (last_one === 'true') {
-
-        //console.log("Última actividad completada. Generando nuevas...");
       
         const resRecom = await fetch(`${API_URL}/snack-progress/recommendation/${progress_id}`, {
           headers: {
@@ -114,14 +103,12 @@ export default function ActivityScreen() {
         });
       
         if (resRecom.ok) {
-          //console.log("Nuevas actividades generadas con éxito.");
           await loadProgress()
         } else {
           console.error("Error al generar nuevas actividades:", resRecom.status);
         }
       }
 
-      //console.log("Completando actividad...", progress_id);
       const res = await fetch(`${API_URL}/snack-progress/${progress_id}/complete`, {
         method: 'POST',
         headers: {
@@ -130,15 +117,12 @@ export default function ActivityScreen() {
         },
       });
 
-      //console.log("Actividad completada:", id);
       
       // actualizar la racha del snack
       try {
         const findSnackStreak = await streakService.createGetSnackStreak(id as string);
-        //console.log("tengo/cree este streak:", findSnackStreak);
 
         const updateSnackStreak = await streakService.updateSnackStreak(id as string);
-        //console.log("Snack streak actualizado vía PATCH:", updateSnackStreak);
 
       } catch (streakError) {
         console.error("Error al actualizar snack streak:", streakError);
@@ -151,8 +135,6 @@ export default function ActivityScreen() {
     } catch (error) {
       console.error('Error al completar actividad:', error);
     }
-
-    //console.log( "icon de la actividad:", currentActivity.icon);
 
     setTimeout(() => {
       router.replace('/(tabs)');
@@ -173,12 +155,9 @@ export default function ActivityScreen() {
           Authorization: `Bearer ${token}`,
         },
       });
-
-      //console.log('Respuesta al cambiar actividad:', res);
   
       if (res.ok) {
         const progress = await res.json();
-        //console.log('Nueva actividad:', progress);
 
         // hay que buscar la nueva actividad pq da lo asociado a progress nms!!
         const snackRes = await fetch(`${API_URL}/snacks/${progress.snack_id}`, {
@@ -202,9 +181,7 @@ export default function ActivityScreen() {
               : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
             completed: progress.completed,
             visibility: progress.visibility,
-            //cambiar por imagen del snack
           });
-          //console.log('Nueva actividad establecida:', currentActivity.icon);
           loadProgress()
         } else {
           console.error('Error al obtener la nueva actividad:', snackRes.status);
@@ -297,9 +274,8 @@ export default function ActivityScreen() {
 
       <MoodSurveyModal
         visible={showMoodModalBeforeFeedback}
-        onSubmit={(mood, energy) => {
+        onSubmit={(mood) => {
           setMood(mood);
-          setEnergy(energy);
           setShowMoodModalBeforeFeedback(false);
           setShowFeedback(true);
         }}

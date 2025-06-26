@@ -25,6 +25,8 @@ import { VitsReward } from '@/components/VitsReward';
 import { useRouter } from 'expo-router';
 import { useSnackStreak } from '@/hooks/useSnackStreaks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { API_URL } from '@/config';
+import { MoodSurveyModal } from '../../components/activity/PollModal';
 
 const { width, height } = Dimensions.get('window');
 //const CIRCLE_SIZE = 90;
@@ -38,14 +40,41 @@ export default function MapScreen() {
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const { vits, isAnimating } = useVits();
   const { snackStreak } = useSnackStreak();
-  const { progress, loading, resetProgress } = useActivityProgress();
+  const { progress, loading } = useActivityProgress();
   const scrollRef = useRef<ScrollView>(null);
+  const [showMoodSurvey, setShowMoodSurvey] = useState(false);
+
 
   const getActivityStatus = (activity: any) => {
     if (activity.completed) return 'completed';
     if (activity.visibility) return 'active';
     return 'locked';
   };
+
+  useEffect(() => {
+    const checkDailyMood = async () => {
+      try {
+        const token = await AsyncStorage.getItem('token');
+        if (!token) return;
+
+        const response = await fetch(`${API_URL}/daily-mood/status`, {
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const data = await response.json();
+        if (data.submitted === false) {
+          setShowMoodSurvey(true);
+        }
+      } catch (error) {
+        console.error('Error checking daily mood:', error);
+      }
+    };
+  
+    checkDailyMood();
+  }, []);
+  
   
   useEffect(() => {
     if (!loading && progress.activities.length > 0 && scrollRef.current) {
@@ -53,7 +82,7 @@ export default function MapScreen() {
         (a) => getActivityStatus(a) === 'active'
       );
       if (activeActivity) {
-        const offsetY = (activeActivity.position?.y || 0) - HEADER_HEIGHT - 40; // pequeño margen visual
+        const offsetY = (activeActivity.position?.y || 0) - HEADER_HEIGHT - 40; 
         scrollRef.current.scrollTo({
           y: offsetY > 0 ? offsetY : 0,
           animated: true,
@@ -102,6 +131,7 @@ export default function MapScreen() {
 
 
   return (
+
     <TouchableWithoutFeedback onPress={() => setSelectedActivity(null)}>
       <View style={styles.container}>
         <LinearGradient
@@ -113,6 +143,33 @@ export default function MapScreen() {
           vits={vits} 
           streak={snackStreak || 0} 
         />
+
+        {showMoodSurvey && (
+          <MoodSurveyModal
+            visible={showMoodSurvey}
+            onSubmit={async (mood) => {
+              try {
+                const token = await AsyncStorage.getItem('token');
+                const response = await fetch(`${API_URL}/daily-mood/`, {
+                  method: 'POST',
+                  headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({
+                    user_mood: mood,
+                  }),
+                });
+                const result = await response.json();
+                setShowMoodSurvey(false);
+              } catch (error) {
+                console.error('❌ Error enviando daily mood:', error);
+              }
+            }}
+            onClose={() => setShowMoodSurvey(false)}
+          />
+        )}
+
   
         <ScrollView
           ref={scrollRef}
