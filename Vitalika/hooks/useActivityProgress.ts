@@ -89,7 +89,7 @@ export function useActivityProgress() {
       }      
 
       // Asignar posiciones según roadmap_position
-      const positions = calculatePositions();
+      const positions = calculatePositions(progressData.length);
       const ordered = progressData
         .sort((a, b) => a.roadmap_position - b.roadmap_position)
         .map((p, index) => ({ ...p, position: positions[index] }));
