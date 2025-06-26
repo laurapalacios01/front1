@@ -12,10 +12,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakService } from '../../src/services/streakService';
 import { API_URL } from '../../config';
 
+const isValidImage = (filename: string | null | undefined) => {
+  if (!filename) return false;
+  const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+  return validExtensions.some(ext => filename.toLowerCase().endsWith(ext));
+};
 
 export default function ActivityScreen() {
   const router = useRouter();
   const { id, progress_id, name, description, area, duration, icon, last_one } = useLocalSearchParams();
+  console.log(icon, "icon de activity screen");
 
   const [activityCompleted, setActivityCompleted] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -29,6 +35,7 @@ export default function ActivityScreen() {
   const [energy, setEnergy] = useState<number | null>(null);
   const [mood, setMood] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<number | null>(null);
+  const iconParam = Array.isArray(icon) ? icon[0] : icon;
 
   
   const [currentActivity, setCurrentActivity] = useState<any>({
@@ -38,7 +45,7 @@ export default function ActivityScreen() {
     description,
     area,
     duration,
-    icon: icon
+    icon: icon && isValidImage(iconParam)
       ? `${API_URL}/utils/get-image?filename=${icon}&folder=Snacks-assets`
       : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
   });
@@ -64,7 +71,7 @@ export default function ActivityScreen() {
 
   const handleFeedbackSubmit = async (feedback: number) => {
     const token = await AsyncStorage.getItem('token');
-    console.log("token", token);
+
 
     setShowFeedback(false);
     setShowReward(true);
@@ -72,7 +79,7 @@ export default function ActivityScreen() {
   
     // Espera animación y vuelve al tab
     try {
-      console.log("feedback", feedback, "energy", energy, "mood", mood);
+      //console.log("feedback", feedback, "energy", energy, "mood", mood);
       if (feedback !== null || energy !== null || mood !== null) {
         const resEval = await fetch(`${API_URL}/snack-progress/${progress_id}/evaluate`, {
           method: 'PATCH',
@@ -90,7 +97,7 @@ export default function ActivityScreen() {
         if (!resEval.ok) {
           console.error('Error al enviar evaluación:', resEval.status);
         }
-        console.log('Evaluación enviada con éxito:', resEval);
+        //console.log('Evaluación enviada con éxito:', resEval);
       }
       
 
@@ -98,7 +105,7 @@ export default function ActivityScreen() {
       // ACA revisar si hay que crear más actividades
       if (last_one === 'true') {
 
-        console.log("Última actividad completada. Generando nuevas...");
+        //console.log("Última actividad completada. Generando nuevas...");
       
         const resRecom = await fetch(`${API_URL}/snack-progress/recommendation/${progress_id}`, {
           headers: {
@@ -107,14 +114,14 @@ export default function ActivityScreen() {
         });
       
         if (resRecom.ok) {
-          console.log("Nuevas actividades generadas con éxito.");
+          //console.log("Nuevas actividades generadas con éxito.");
           await loadProgress()
         } else {
           console.error("Error al generar nuevas actividades:", resRecom.status);
         }
       }
 
-      console.log("Completando actividad...", progress_id);
+      //console.log("Completando actividad...", progress_id);
       const res = await fetch(`${API_URL}/snack-progress/${progress_id}/complete`, {
         method: 'POST',
         headers: {
@@ -123,15 +130,15 @@ export default function ActivityScreen() {
         },
       });
 
-      console.log("Actividad completada:", id);
+      //console.log("Actividad completada:", id);
       
       // actualizar la racha del snack
       try {
         const findSnackStreak = await streakService.createGetSnackStreak(id as string);
-        console.log("tengo/cree este streak:", findSnackStreak);
+        //console.log("tengo/cree este streak:", findSnackStreak);
 
         const updateSnackStreak = await streakService.updateSnackStreak(id as string);
-        console.log("Snack streak actualizado vía PATCH:", updateSnackStreak);
+        //console.log("Snack streak actualizado vía PATCH:", updateSnackStreak);
 
       } catch (streakError) {
         console.error("Error al actualizar snack streak:", streakError);
@@ -145,7 +152,7 @@ export default function ActivityScreen() {
       console.error('Error al completar actividad:', error);
     }
 
-    console.log( "icon de la actividad:", currentActivity.icon);
+    //console.log( "icon de la actividad:", currentActivity.icon);
 
     setTimeout(() => {
       router.replace('/(tabs)');
@@ -190,14 +197,14 @@ export default function ActivityScreen() {
             description: snack.description,
             category: snack.area,
             duration: snack.duration,
-            icon: snack.icon
+            icon: snack.icon && isValidImage(snack.icon)
               ? `${API_URL}/utils/get-image?filename=${icon}&folder=Snacks-assets`
               : 'https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg',
             completed: progress.completed,
             visibility: progress.visibility,
             //cambiar por imagen del snack
           });
-          console.log('Nueva actividad establecida:', currentActivity);
+          //console.log('Nueva actividad establecida:', currentActivity.icon);
           loadProgress()
         } else {
           console.error('Error al obtener la nueva actividad:', snackRes.status);

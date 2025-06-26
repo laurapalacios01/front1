@@ -29,7 +29,7 @@ export function useVits() {
         },
       });
       const data = await res.json();
-      console.log('✅ Vits cargados del backend:', data.vits);
+      //console.log('✅ Vits cargados del backend:', data.vits);
       setVits(data.vits || 0);
     } catch (error) {
       console.error('❌ Error al cargar vits del backend:', error);
@@ -51,7 +51,7 @@ export function useVits() {
       });
 
       if (res.ok) {
-        console.log('✅ Vits actualizados', res); 
+        //console.log('✅ Vits actualizados', res); 
       } else {
         console.error('❌ Error actualizando vits en backend:', res.status);
       }
@@ -70,7 +70,7 @@ export function useVits() {
   const lessVits = async (amount: number) => {
     setIsAnimating(true);
     const newAmount = vits - amount;
-    console.log("deberia quedar en estos vits", newAmount)
+    //console.log("deberia quedar en estos vits", newAmount)
     await updateVits(newAmount);
     setTimeout(() => setIsAnimating(false), 1000);
   };

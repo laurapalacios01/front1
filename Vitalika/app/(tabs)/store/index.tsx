@@ -10,13 +10,18 @@ import { RedeemConfirmModal } from '@/components/store/RedeemModal';
 import { API_URL } from '../../../config';
 import MyRewardsScreen from '../store';
 
+const isValidImage = (filename: string | null | undefined) => {
+  if (!filename) return false;
+  const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+  return validExtensions.some(ext => filename.toLowerCase().endsWith(ext));
+};
 
 export default function StoreScreen() {
   const { vits, fetchTokenAndVits } = useVits();
   const [rewards, setRewards] = useState<Product[]>([]);
   const [loadingRewards, setLoadingRewards] = useState(true);
   const [token, setToken] = useState<string>(''); 
-  const [selectedReward, setSelectedReward] = useState<{ id: string, name: string, cost: number, type: string, description: string, image_url: string } | null>(null);
+  const [selectedReward, setSelectedReward] = useState<{ id: string, name: string, cost: number, type: string, description: string, icon: string } | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
 
 
@@ -29,7 +34,7 @@ export default function StoreScreen() {
     getToken();
   }, []);
 
-  console.log('storeService:', storeService);
+  //console.log('storeService:', storeService);
 
   
   useEffect(() => {
@@ -37,7 +42,7 @@ export default function StoreScreen() {
       try {
         const datas = await storeService.getProducts();
         setRewards(datas);
-        console.log('Rewards desde el backend:', datas);
+
       } catch (error) {
         console.error('Error al cargar rewards:', error);
       } finally {
@@ -48,7 +53,7 @@ export default function StoreScreen() {
     loadRewards();
   }, []);
 
-  const handleOpenRedeem = (reward: { id: string, name: string, cost: number, type: string, description: string, image_url: string }) => {
+  const handleOpenRedeem = (reward: { id: string, name: string, cost: number, type: string, description: string, icon: string }) => {
 
     setSelectedReward(reward);
     setShowConfirmModal(true);
@@ -58,7 +63,7 @@ export default function StoreScreen() {
     try {
       if (!selectedReward || !token) return;
 
-      console.log('Canjeando recompensa:', selectedReward);
+      //console.log('Canjeando recompensa:', selectedReward);
       
       const res = await fetch(`${API_URL}/user_rewards/redeem/${selectedReward.id}`, {
         method: 'POST',
@@ -71,7 +76,7 @@ export default function StoreScreen() {
           type: selectedReward.type,
           description: selectedReward.description,
           cost_in_vits: selectedReward.cost,
-          image_url: selectedReward.image_url || 'https://example.com/recompensa.jpg',
+          icon: selectedReward.icon || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
         }),
       });
       await fetchTokenAndVits();
@@ -80,7 +85,7 @@ export default function StoreScreen() {
         throw new Error(`Error actualizando vits: ${res.status}`);
       }
 
-      console.log('Recompensa canjeada exitosamente:', selectedReward.name);
+      //console.log('Recompensa canjeada exitosamente:', selectedReward.name);
   
       setShowConfirmModal(false);
 
@@ -133,9 +138,9 @@ export default function StoreScreen() {
             >
               <Image
                 source={{
-                  uri: reward.image_url
-                    ? `https://vitalika.duckdns.org/api/v1/utils/get-image?filename=${reward.image_url}&folder=reward-assets`
-                    : 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
+                  uri: reward.icon && isValidImage(reward.icon)
+                    ? `${API_URL}/utils/get-image?filename=${reward.icon}&folder=Rewards-assets`
+                    : reward.icon || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
                 }}
                 style={styles.itemImage}
               />
@@ -159,7 +164,7 @@ export default function StoreScreen() {
                       cost: reward.cost_in_vits,
                       type: reward.type,
                       description: reward.description,
-                      image_url: reward.image_url || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
+                      icon: reward.icon || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
                     })}
                   >
                     <Text style={[

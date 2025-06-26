@@ -4,6 +4,14 @@ import { Gift, Calendar, Clock, Trophy, Star } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from '../../../config';
+
+const isValidImage = (filename: string | null | undefined) => {
+  if (!filename) return false;
+  const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+  return validExtensions.some(ext => filename.toLowerCase().endsWith(ext));
+};
+
 
 interface UserReward {
   id: string;
@@ -11,7 +19,7 @@ interface UserReward {
   description: string;
   type: string;
   cost_in_vits: number;
-  image_url: string;
+  icon: string;
   redeemed_at: string;
   status: 'active' | 'used' | 'expired';
 }
@@ -34,8 +42,8 @@ export default function MyRewardsScreen() {
   const loadUserRewards = async () => {
     try {
       if (!token) return;
-      console.log('Cargando recompensas del usuario con token:', token);
-      const response = await fetch('https://vitalika.duckdns.org/api/v1/user_rewards/', {
+      //console.log('Cargando recompensas del usuario con token:', token);
+      const response = await fetch(`${API_URL}/user_rewards/`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -49,11 +57,11 @@ export default function MyRewardsScreen() {
 
       const data = await response.json();
       setUserRewards(data);
-      console.log('User rewards:', data); 
+      //console.log('User rewards:', data); 
       // Hacer fetch de cada recompensa con su reward_id
         const detailedRewards = await Promise.all(
         data.map(async (r: any) => {
-          const rewardResp = await fetch(`https://vitalika.duckdns.org/api/v1/rewards/${r.reward_id}`, {
+          const rewardResp = await fetch(`${API_URL}/rewards/${r.reward_id}`, {
             method: 'GET',
             headers: {
               Authorization: `Bearer ${token}`,
@@ -80,7 +88,6 @@ export default function MyRewardsScreen() {
       // Filtramos nulls en caso de errores
       const filteredRewards = detailedRewards.filter(r => r !== null);
       setUserRewards(filteredRewards);
-      console.log('User rewards con detalles:', filteredRewards);
   
     } catch (error) {
       console.error('Error al cargar recompensas del usuario:', error);
@@ -199,11 +206,13 @@ export default function MyRewardsScreen() {
                 style={styles.rewardCard}
               >
                 <Image
-                  source={{
-                    uri: reward.image_url || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg'
-                  }}
-                  style={styles.rewardImage}
-                />
+                source={{
+                  uri: reward.icon && isValidImage(reward.icon)
+                    ? `${API_URL}/utils/get-image?filename=${reward.icon}&folder=Rewards-assets`
+                    : 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
+                }}
+                style={styles.rewardImage}
+              />
                 <View style={styles.rewardContent}>
                   <View style={styles.rewardHeader}>
                     <Text style={styles.rewardTitle}>{reward.name}</Text>

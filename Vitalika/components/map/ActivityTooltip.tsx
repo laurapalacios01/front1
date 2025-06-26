@@ -63,7 +63,7 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
           ]}
           
           onPress={() => {
-            console.log('activity visibilitu al on press:', activity.visibility);
+            //console.log('activity visibilitu al on press:', activity.visibility);
             if (activity.visibility === true) {
               router.push({
                 pathname: '/activity',
