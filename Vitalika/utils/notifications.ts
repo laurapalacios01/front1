@@ -37,17 +37,20 @@ export async function requestPermissions(): Promise<boolean> {
 }
 
 /**
- * 2️⃣ Programa tres recordatorios diarios (12:00, 15:00, 18:00)
- *    usando CalendarTriggerInput (funciona en standalone con useNextNotificationsApi).
+ * ===================================================================
+ * FUNCIÓN CORREGIDA BASADA EN LA DOCUMENTACIÓN
+ * Programa recordatorios diarios usando un trigger de tipo DATE.
+ * Esto programa CADA notificación de forma individual y explícita.
+ * La "repetición" se consigue reprogramando cada vez que la app se abre.
+ * ===================================================================
  */
 export async function scheduleDailyReminders(): Promise<void> {
   if (Platform.OS !== 'android') return;
 
-  // Aseguramos el canal Android
   await Notifications.setNotificationChannelAsync('default', {
-    name:       'Default',
+    name: 'Default',
     importance: Notifications.AndroidImportance.HIGH,
-    sound:      'default',
+    sound: 'default',
   });
 
   const horarios = [
@@ -58,32 +61,39 @@ export async function scheduleDailyReminders(): Promise<void> {
 
   for (const { hour, minute } of horarios) {
     try {
+      // 1. Calcular la fecha de la próxima notificación
+      const now = new Date();
+      const notificationDate = new Date();
+      notificationDate.setHours(hour, minute, 0, 0);
+
+      // Si la hora ya pasó hoy, programarla para mañana
+      if (notificationDate < now) {
+        notificationDate.setDate(notificationDate.getDate() + 1);
+      }
+      
       console.log(
-        `🕒 [scheduleDailyReminders] programando notificación diaria a ` +
-        `${hour.toString().padStart(2,'0')}:` +
-        `${minute.toString().padStart(2,'0')}`
+        `🕒 [scheduleDailyReminders] Programando notificación para: ${notificationDate.toLocaleString()}`
       );
 
+      // 2. Programar la notificación usando la sintaxis exacta de la documentación
       await Notifications.scheduleNotificationAsync({
         content: {
           title: '¡Hora de Vitalika!',
-          body:  'Pasa por la app y sigue activo tu progreso 💪',
+          body: 'Pasa por la app y sigue activo tu progreso 💪',
           sound: 'default',
-          // @ts-ignore: Android-only
+           // @ts-ignore: Android-only
           android: { channelId: 'default' },
         },
         trigger: {
-          // Esto requiere que hayas reconstruido tu APK con useNextNotificationsApi: true
-          type:    Notifications.SchedulableTriggerInputTypes.CALENDAR,
-          hour,
-          minute,
-          repeats: true,
-        } as Notifications.CalendarTriggerInput,
+          // LA PROPIEDAD 'type' ES LA CLAVE QUE FALTABA
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: notificationDate,
+        },
       });
+
     } catch (e: any) {
       console.error(
-        `❌ Error al programar ${hour.toString().padStart(2,'0')}:` +
-        `${minute.toString().padStart(2,'0')}`,
+        `❌ Error al programar ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
         e.message
       );
     }
