@@ -54,9 +54,11 @@ export async function scheduleDailyReminders(): Promise<void> {
   });
 
   const horarios = [
-    { hour: 12, minute: 0 },
-    { hour: 15, minute: 30 },
-    { hour: 18, minute: 0 },
+    { hour: 22, minute: 45 },
+    { hour: 23, minute: 0 },
+    { hour: 6, minute: 30 },
+    { hour: 11, minute: 45 },
+    { hour: 16, minute: 0 },
   ] as const;
 
   for (const { hour, minute } of horarios) {
