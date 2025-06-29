@@ -35,41 +35,47 @@ export default function AuthHome() {
     checkAuth();
   }, []);
 
-  // 2️⃣ Sólo a la primera apertura, pide permiso y agenda
+  // 2️⃣ SOLO a la primera apertura, pide permiso y agenda o muestra lista
   useEffect(() => {
-  (async () => {
-    console.log('========================================');
-    console.log('🚀 Flujo de notificaciones Iniciado');
-
-    const granted = await requestPermissions();
-    if (!granted) {
-      console.warn('⚠️  Permiso DENEGADO');
+    (async () => {
       console.log('========================================');
-      return;
-    }
-    console.log('✅ Permiso concedido');
+      console.log('🚀 Flujo de notificaciones Iniciado');
 
-    const already = await AsyncStorage.getItem('reminders_scheduled');
-    if (already) {
-      console.log('👍 Recordatorios ya estaban agendados. Listando:');
+      const granted = await requestPermissions();
+      if (!granted) {
+        console.warn('⚠️ Permiso DENEGADO');
+        console.log('========================================');
+        return;
+      }
+      console.log('✅ Permiso concedido');
+
+      // 1️⃣ Mirar flag
+      const already = await AsyncStorage.getItem('reminders_scheduled');
+      // 2️⃣ Obtener notificaciones realmente agendadas
       const scheduled = await Notifications.getAllScheduledNotificationsAsync();
       console.log(`🔎 Hay ${scheduled.length} notificaciones agendadas:`);
-      console.log(JSON.stringify(scheduled, null, 2));
-    } else {
-      console.log('⏰ Agendando recordatorios por PRIMERA vez…');
-      await scheduleDailyReminders();
-
-      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-      console.log(`🔎 Se encontraron ${scheduled.length} notificaciones agendadas:`);
+      // **AQUÍ** imprimimos el array completo
       console.log(JSON.stringify(scheduled, null, 2));
 
-      await AsyncStorage.setItem('reminders_scheduled', 'true');
-      console.log("✅ Flag 'reminders_scheduled' guardado");
-    }
+      if (!already || scheduled.length === 0) {
+        console.log('⏰ Agendando recordatorios…');
+        await scheduleDailyReminders();
 
-    console.log('========================================');
-  })();
-}, []);
+        const recheck = await Notifications.getAllScheduledNotificationsAsync();
+        console.log(`🔎 Tras agendar, quedan ${recheck.length} notificaciones:`);
+        console.log(JSON.stringify(recheck, null, 2));
+
+        await AsyncStorage.setItem('reminders_scheduled', 'true');
+        console.log("✅ Flag 'reminders_scheduled' guardado");
+      } else {
+        // Volver a mostrar detalles incluso si ya había
+        console.log('👍 Recordatorios ya estaban agendados y existen en el sistema:');
+        console.log(JSON.stringify(scheduled, null, 2));
+      }
+
+      console.log('========================================');
+    })();
+  }, []);
 
   // 3️⃣ Animación del logo
   useEffect(() => {

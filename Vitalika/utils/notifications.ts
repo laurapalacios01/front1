@@ -56,6 +56,7 @@ export async function scheduleDailyReminders(): Promise<void> {
   // 2️⃣ Definir horarios diarios
   const dailySlots = [
     { hour: 11, minute: 30 },
+    { hour: 15, minute: 25 },
     { hour: 18, minute: 0 },
   ] as const;
   const daysOfWeek = [1, 2, 3, 4, 5, 6, 7]; // 1=domingo ... 7=sábado
@@ -92,46 +93,6 @@ export async function scheduleDailyReminders(): Promise<void> {
           e.message
         );
       }
-    }
-  }
-
-  // 4️⃣ Notificaciones de prueba para el sábado
-  const testSlots = [
-    { hour: 22, minute: 30 },
-    { hour: 23, minute: 0 },
-    { hour: 23, minute: 45 },
-  ] as const;
-  const saturday = 7;
-
-  for (const { hour, minute } of testSlots) {
-    try {
-      console.log(
-        `🕒 [scheduleDailyReminders] Programando PRUEBA sábado a ${hour
-          .toString()
-          .padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
-      );
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: '🔔 Prueba Vitalika',
-          body: 'Esta es una notificación de prueba para el sábado',
-          sound: 'default',
-          // @ts-ignore: Android-only
-          android: { channelId: 'default' },
-        },
-        trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
-          weekday: saturday,
-          hour,
-          minute,
-        },
-      });
-    } catch (e: any) {
-      console.error(
-        `❌ Error al programar prueba sábado ${hour
-          .toString()
-          .padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
-        e.message
-      );
     }
   }
 }
