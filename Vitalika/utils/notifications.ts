@@ -38,66 +38,101 @@ export async function requestPermissions(): Promise<boolean> {
 
 /**
  * ===================================================================
- * FUNCIÓN CORREGIDA BASADA EN LA DOCUMENTACIÓN
- * Programa recordatorios diarios usando un trigger de tipo DATE.
- * Esto programa CADA notificación de forma individual y explícita.
- * La "repetición" se consigue reprogramando cada vez que la app se abre.
+ * Programa recordatorios usando triggers semanales (WeeklyTriggerInput).
+ * - Todos los días a las 11:30 AM y 6:00 PM.
+ * - Notificaciones de prueba el sábado a 10:30 PM, 11:00 PM y 11:45 PM.
  * ===================================================================
  */
 export async function scheduleDailyReminders(): Promise<void> {
   if (Platform.OS !== 'android') return;
 
+  // 1️⃣ Crear / actualizar canal en Android
   await Notifications.setNotificationChannelAsync('default', {
     name: 'Default',
     importance: Notifications.AndroidImportance.HIGH,
     sound: 'default',
   });
 
-  const horarios = [
-    { hour: 22, minute: 45 },
-    { hour: 23, minute: 0 },
-    { hour: 6, minute: 30 },
-    { hour: 11, minute: 45 },
-    { hour: 16, minute: 0 },
+  // 2️⃣ Definir horarios diarios
+  const dailySlots = [
+    { hour: 11, minute: 30 },
+    { hour: 18, minute: 0 },
   ] as const;
+  const daysOfWeek = [1, 2, 3, 4, 5, 6, 7]; // 1=domingo ... 7=sábado
 
-  for (const { hour, minute } of horarios) {
-    try {
-      // 1. Calcular la fecha de la próxima notificación
-      const now = new Date();
-      const notificationDate = new Date();
-      notificationDate.setHours(hour, minute, 0, 0);
-
-      // Si la hora ya pasó hoy, programarla para mañana
-      if (notificationDate < now) {
-        notificationDate.setDate(notificationDate.getDate() + 1);
+  // 3️⃣ Programar notificaciones semanales (efecto diario)
+  for (const { hour, minute } of dailySlots) {
+    for (const weekday of daysOfWeek) {
+      try {
+        console.log(
+          `🕒 [scheduleDailyReminders] Programando semanal: día ${weekday} a ${hour
+            .toString()
+            .padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
+        );
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: '¡Hora de Vitalika!',
+            body: 'Pasa por la app y sigue activo tu progreso 💪',
+            sound: 'default',
+            // @ts-ignore: Android-only
+            android: { channelId: 'default' },
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+            weekday,
+            hour,
+            minute,
+          },
+        });
+      } catch (e: any) {
+        console.error(
+          `❌ Error al programar semanal ${weekday} ${hour
+            .toString()
+            .padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
+          e.message
+        );
       }
-      
-      console.log(
-        `🕒 [scheduleDailyReminders] Programando notificación para: ${notificationDate.toLocaleString()}`
-      );
+    }
+  }
 
-      // 2. Programar la notificación usando la sintaxis exacta de la documentación
+  // 4️⃣ Notificaciones de prueba para el sábado
+  const testSlots = [
+    { hour: 22, minute: 30 },
+    { hour: 23, minute: 0 },
+    { hour: 23, minute: 45 },
+  ] as const;
+  const saturday = 7;
+
+  for (const { hour, minute } of testSlots) {
+    try {
+      console.log(
+        `🕒 [scheduleDailyReminders] Programando PRUEBA sábado a ${hour
+          .toString()
+          .padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
+      );
       await Notifications.scheduleNotificationAsync({
         content: {
-          title: '¡Hora de Vitalika!',
-          body: 'Pasa por la app y sigue activo tu progreso 💪',
+          title: '🔔 Prueba Vitalika',
+          body: 'Esta es una notificación de prueba para el sábado',
           sound: 'default',
-           // @ts-ignore: Android-only
+          // @ts-ignore: Android-only
           android: { channelId: 'default' },
         },
         trigger: {
-          // LA PROPIEDAD 'type' ES LA CLAVE QUE FALTABA
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: notificationDate,
+          type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+          weekday: saturday,
+          hour,
+          minute,
         },
       });
-
     } catch (e: any) {
       console.error(
-        `❌ Error al programar ${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
+        `❌ Error al programar prueba sábado ${hour
+          .toString()
+          .padStart(2, '0')}:${minute.toString().padStart(2, '0')}`,
         e.message
       );
     }
   }
 }
+
