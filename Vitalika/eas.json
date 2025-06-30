@@ -2,8 +2,9 @@
   "build": {
     "development": {
       "distribution": "internal",
+      "developmentClient": true,      
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "apk"            
       },
       "env": {
         "BACKEND_URL": "https://vitalika.duckdns.org/api/v1"

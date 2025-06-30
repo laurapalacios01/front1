@@ -1,18 +1,26 @@
+// tsconfig.json (raíz del proyecto)
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
+    "skipLibCheck": true,        // ignora errores de tipo en node_modules
     "strict": true,
     "paths": {
-      "@/*": [
-        "./*"
-      ]
+      "@/*": ["./*"]
     }
   },
+  "exclude": [
+    "node_modules",              // ← excluye por completo node_modules
+    "babel.config.js",
+    "metro.config.js",
+    "jest.config.js"
+  ],
   "include": [
+    "app/**/*",
+    "data/**/*",
     "**/*.ts",
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts",
-    "app/**/*", "data/**/*", "typings.d.ts"
+    "typings.d.ts"
   ]
 }

@@ -12,12 +12,20 @@
       "supportsTablet": true
     },
     "android": {
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "RECEIVE_BOOT_COMPLETED"
+      ],
+      "useNextNotificationsApi": true,
+      "plugins": [
+      "expo-notifications"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/app-icon.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.ndelpiano.Vitalika",
-      "usesCleartextTraffic": true
+      "usesCleartextTraffic": true,
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro",
@@ -37,7 +45,8 @@
       ],
       "expo-font",
       "./plugins/withNetworkSecurityConfig",
-      "expo-updates"
+      "expo-updates",
+      "expo-notifications"
     ],
     "updates": {
       "url": "https://u.expo.dev/6e055b29-82fd-450f-b47a-eae840380e77",
