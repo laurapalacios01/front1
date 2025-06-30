@@ -24,6 +24,7 @@ import { useSnackStreak } from '@/hooks/useSnackStreaks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { API_URL } from '@/config';
 import { MoodSurveyModal } from '../../components/activity/PollModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width, height } = Dimensions.get('window');
 
