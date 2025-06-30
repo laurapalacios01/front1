@@ -13,8 +13,6 @@ import { useState, useEffect, useRef } from 'react';
 import Svg, { Path } from 'react-native-svg';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Lock, CircleCheck as CheckCircle2, RefreshCw } from 'lucide-react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { calculatePositions } from '@/data/stages';
 import { ActivityButton } from '@/components/map/ActivityButton';
 import { ActivityTooltip } from '@/components/map/ActivityTooltip';
 import { StatsBar } from '@/components/map/StatsBar';
@@ -22,13 +20,10 @@ import { getCategoryColor, getDifficultyColor } from '@/utils/colors';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
 import { useVits } from '@/hooks/useVits';
 import { VitsReward } from '@/components/VitsReward';
-import { useRouter } from 'expo-router';
 import { useSnackStreak } from '@/hooks/useSnackStreaks';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width, height } = Dimensions.get('window');
-//const CIRCLE_SIZE = 90;
-//const STAGE_HEIGHT = 800;
 
 const CIRCLE_SIZE = Math.min(width * 0.22, 90);
 const STAGE_HEIGHT = height * 1.2;
@@ -38,7 +33,7 @@ export default function MapScreen() {
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
   const { vits, isAnimating } = useVits();
   const { snackStreak } = useSnackStreak();
-  const { progress, loading, resetProgress } = useActivityProgress();
+  const { progress, loading } = useActivityProgress();
   const scrollRef = useRef<ScrollView>(null);
 
   const getActivityStatus = (activity: any) => {
@@ -132,7 +127,7 @@ export default function MapScreen() {
 
             {progress.activities.map((activity, index) => {
               const activityStatus = getActivityStatus(activity);
-              const colorSet = getCategoryColor(activity.category, activityStatus);
+              const colorSet = getCategoryColor(activity.category, activityStatus, index);
               const isActive = activityStatus === 'active';
               const isCompleted = activityStatus === 'completed';
 
@@ -157,7 +152,7 @@ export default function MapScreen() {
                     </View>
                   )}
                   <ActivityButton
-                    activity={{ ...activity }}
+                    activity={{ ...activity, index }}
                     isActive={isActive}
                     colorSet={colorSet}
                     onPress={() => {
