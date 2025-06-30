@@ -8,6 +8,7 @@ import { useFonts, Poppins_400Regular, Poppins_600SemiBold, Poppins_700Bold } fr
 import { ThemeProvider } from '@react-navigation/native';
 import { DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { useColorScheme } from 'react-native';
+import { VitsProvider } from '@/src/context/VitsContext';
 
 export default function RootLayout() {
   useFrameworkReady();
@@ -27,15 +28,17 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Stack screenOptions={{ 
-          headerShown: false,
-          animation: 'fade',
-        }}>
-          <Stack.Screen name="(auth)/index" options={{ headerShown: false }} />
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="+not-found" />
-        </Stack>
-        <StatusBar style="dark" />
+        <VitsProvider>
+          <Stack screenOptions={{ 
+            headerShown: false,
+            animation: 'fade',
+          }}>
+            <Stack.Screen name="(auth)/index" options={{ headerShown: false }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="+not-found" />
+          </Stack>
+          <StatusBar style="dark" />
+        </VitsProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
   );

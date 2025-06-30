@@ -253,7 +253,6 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: 24,
-    paddingTop: 80,
     alignItems: 'center',
   },
   iconContainer: {

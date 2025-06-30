@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Pressable, Linking } from 'react-native';
 import { CircleDollarSign, Flame } from 'lucide-react-native';
 import { FontAwesome } from '@expo/vector-icons';
+import { useVits } from '@/src/context/VitsContext';
 
 interface StatsBarProps {
   vits: number;
@@ -8,7 +9,8 @@ interface StatsBarProps {
   onLogoutPress?: () => void;
 }
 
-export function StatsBar({ vits, streak, onLogoutPress }: StatsBarProps) {
+export function StatsBar({ streak, onLogoutPress }: StatsBarProps) {
+  const { vits } = useVits();
   const handleShare = () => {
     const baseMessage =
       streak > 1

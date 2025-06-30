@@ -18,13 +18,12 @@ import { ActivityTooltip } from '@/components/map/ActivityTooltip';
 import { StatsBar } from '@/components/map/StatsBar';
 import { getCategoryColor, getDifficultyColor } from '@/utils/colors';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
-import { useVits } from '@/hooks/useVits';
 import { VitsReward } from '@/components/VitsReward';
 import { useSnackStreak } from '@/hooks/useSnackStreaks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { API_URL } from '@/config';
 import { MoodSurveyModal } from '../../components/activity/PollModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useVits } from '@/src/context/VitsContext';
 
 const { width, height } = Dimensions.get('window');
 
@@ -34,7 +33,7 @@ const HEADER_HEIGHT = Platform.OS === 'web' ? 120 : 140;
 
 export default function MapScreen() {
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
-  const { vits, isAnimating } = useVits();
+  const { vits, refreshVits } = useVits();
   const { snackStreak } = useSnackStreak();
   const { progress, loading } = useActivityProgress();
   const scrollRef = useRef<ScrollView>(null);
@@ -173,10 +172,6 @@ export default function MapScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.scrollContent, {minHeight: mapHeight}]}
         >
-
-          {isAnimating && (
-            <VitsReward amount={50} onComplete={() => {}} />
-          )}
   
           <View style={styles.mapContainer}>
             <Svg style={StyleSheet.absoluteFill} height={mapHeight}>

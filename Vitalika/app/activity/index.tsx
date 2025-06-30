@@ -10,6 +10,7 @@ import { useActivityProgress } from '@/hooks/useActivityProgress';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakService } from '../../src/services/streakService';
 import { API_URL } from '../../config';
+import { useVits } from '@/src/context/VitsContext';
 
 const isValidImage = (filename: string | null | undefined) => {
   if (!filename) return false;
@@ -26,7 +27,7 @@ export default function ActivityScreen() {
   const [showChangeActivity, setShowChangeActivity] = useState(false);
   const [showReward, setShowReward] = useState(false);
   const [showMoodModalBeforeFeedback, setShowMoodModalBeforeFeedback] = useState(false);
-
+  const { refreshVits } = useVits();
   const { loadProgress } = useActivityProgress();
 
   const [mood, setMood] = useState<number | null>(null);
@@ -69,9 +70,8 @@ export default function ActivityScreen() {
     const token = await AsyncStorage.getItem('token');
     setShowFeedback(false);
     setShowReward(true);
-    //addVits(50);
-  
-    // Espera animación y vuelve al tab
+
+
     try {
       if (feedback !== null || mood !== null) {
         const resEval = await fetch(`${API_URL}/snack-progress/${progress_id}/evaluate`, {
@@ -117,6 +117,8 @@ export default function ActivityScreen() {
         },
       });
 
+
+
       
       // actualizar la racha del snack
       try {
@@ -132,6 +134,8 @@ export default function ActivityScreen() {
         console.error('Error al completar actividad:', res.status);
         return;
       }
+
+      await refreshVits();
     } catch (error) {
       console.error('Error al completar actividad:', error);
     }
