@@ -64,7 +64,6 @@ export default function ChallengesScreen() {
       //buscar el streak vigente
       const detail = await streakService.getStreakById(progress.streak_id);
 
-      console.log('Streak vigente:', detail);
 
       setChallenges([
         {
