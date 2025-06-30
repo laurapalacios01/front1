@@ -11,8 +11,8 @@ export interface SnackProgress {
   last_one: boolean;
   visibility: boolean;
   user_mood: string | null;
-  user_energy: string | null;
   evaluation: string | null;
+  ask_mood: boolean | null;
 }
 
 export interface SnackDetail {
@@ -28,6 +28,7 @@ export interface SnackDetail {
   position: { x: number; y: number };
   last_one: boolean;
   icon: string;
+  ask_mood: boolean | null;
 }
 
 export interface ActivityProgress {
@@ -123,6 +124,7 @@ export function useActivityProgress() {
             position: p.position,
             last_one: p.last_one,
             icon: snack.icon, 
+            ask_mood: p.ask_mood,
           };
         })
       );
