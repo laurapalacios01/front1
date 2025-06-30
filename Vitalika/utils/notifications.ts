@@ -65,11 +65,11 @@ export async function scheduleDailyReminders(): Promise<void> {
   for (const { hour, minute } of dailySlots) {
     for (const weekday of daysOfWeek) {
       try {
-       console.log(
-          `🕒 [scheduleDailyReminders] Programando semanal: día ${weekday} a ${hour
-            .toString()
-            .padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
-        );
+       //console.log(
+         // `🕒 [scheduleDailyReminders] Programando semanal: día ${weekday} a ${hour
+           // .toString()
+           // .padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
+        //);
         await Notifications.scheduleNotificationAsync({
           content: {
             title: '¡Hora de Vitalika!',
