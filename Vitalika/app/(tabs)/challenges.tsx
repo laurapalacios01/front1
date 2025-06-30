@@ -3,10 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useState, useEffect } from 'react';
 import { Flame, CircleDollarSign, Droplets, Coffee } from 'lucide-react-native';
-import { useVits } from '@/hooks/useVits';
 import { useSnackStreak } from '@/hooks/useSnackStreaks';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakService, StreakProgress } from '../../src/services/streakService';
+import { useVits } from '@/src/context/VitsContext';
 
 export default function ChallengesScreen() {
   const [challenges, setChallenges] = useState([
@@ -23,7 +23,7 @@ export default function ChallengesScreen() {
     },
   ]);
   
-  const { vits, fetchTokenAndVits } = useVits();
+  const { vits, refreshVits } = useVits();
 
   const [streak, setStreak] = useState<StreakProgress[]>([]);
   const [loadingStreak, setLoadingStreak] = useState(false);
@@ -103,7 +103,7 @@ export default function ChallengesScreen() {
       setStreak([progress]);
 
       await fetchStreak();
-      await fetchTokenAndVits();
+      await refreshVits();
   
     } catch (error) {
       console.error('Error al marcar el streak como completado:', error);

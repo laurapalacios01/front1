@@ -22,12 +22,6 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
             : 'Actividad completada'
           }
         </Text>
-        <Text style={styles.tooltipDescription}>
-          {activity.visibility === false 
-            ? 'Completa las actividades anteriores para desbloquear esta actividad.'
-            : activity.description
-          }
-        </Text>
         
         {activity.visibility === true && (
           <View style={styles.tooltipMetadata}>

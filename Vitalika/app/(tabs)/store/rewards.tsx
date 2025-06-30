@@ -3,8 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Gift, Calendar, Clock, Trophy, Star } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useEffect, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_URL } from '../../../config';
+import { storeService } from '@/src/services/storeService';
+import { useFocusEffect} from '@react-navigation/native';
+import { useCallback } from 'react';
 
 const isValidImage = (filename: string | null | undefined) => {
   if (!filename) return false;
@@ -30,65 +32,13 @@ export default function MyRewardsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [token, setToken] = useState<string>('');
 
-  useEffect(() => {
-    const getToken = async () => {
-      const savedToken = await AsyncStorage.getItem('token');
-      setToken(savedToken || '');
-    };
-
-    getToken();
-  }, []);
 
   const loadUserRewards = async () => {
     try {
-      if (!token) return;
-      //console.log('Cargando recompensas del usuario con token:', token);
-      const response = await fetch(`${API_URL}/user_rewards/`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
-      }
-
-      const data = await response.json();
+      setLoading(true);
+      const data = await storeService.getUserRewards();
       setUserRewards(data);
-      //console.log('User rewards:', data); 
-      // Hacer fetch de cada recompensa con su reward_id
-        const detailedRewards = await Promise.all(
-        data.map(async (r: any) => {
-          const rewardResp = await fetch(`${API_URL}/rewards/${r.reward_id}`, {
-            method: 'GET',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json',
-            },
-          });
-  
-          if (!rewardResp.ok) {
-            console.warn(`No se pudo obtener detalle de la recompensa ${r.reward_id}`);
-            return null;
-          }
-  
-          const rewardDetails = await rewardResp.json();
-  
-          return {
-            ...rewardDetails,     
-            id: r.id,            
-            redeemed_at: r.redeemed_at,
-            status: r.status || 'active',
-          };
-        })
-      );
-  
-      // Filtramos nulls en caso de errores
-      const filteredRewards = detailedRewards.filter(r => r !== null);
-      setUserRewards(filteredRewards);
-  
+
     } catch (error) {
       console.error('Error al cargar recompensas del usuario:', error);
     } finally {
@@ -102,6 +52,12 @@ export default function MyRewardsScreen() {
       loadUserRewards();
     }
   }, [token]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadUserRewards();
+    }, [])
+  );
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -253,7 +209,6 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: 24,
-    paddingTop: 80,
     alignItems: 'center',
   },
   iconContainer: {

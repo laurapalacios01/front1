@@ -7,6 +7,7 @@ import {
   Text,
   Pressable,
   Platform,
+  ActivityIndicator
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, useEffect, useRef } from 'react';
@@ -18,12 +19,11 @@ import { ActivityTooltip } from '@/components/map/ActivityTooltip';
 import { StatsBar } from '@/components/map/StatsBar';
 import { getCategoryColor, getDifficultyColor } from '@/utils/colors';
 import { useActivityProgress } from '@/hooks/useActivityProgress';
-import { useVits } from '@/hooks/useVits';
-import { VitsReward } from '@/components/VitsReward';
 import { useSnackStreak } from '@/hooks/useSnackStreaks';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { API_URL } from '@/config';
 import { MoodSurveyModal } from '../../components/activity/PollModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useVits } from '@/src/context/VitsContext';
 
 const { width, height } = Dimensions.get('window');
 
@@ -33,7 +33,7 @@ const HEADER_HEIGHT = Platform.OS === 'web' ? 120 : 140;
 
 export default function MapScreen() {
   const [selectedActivity, setSelectedActivity] = useState<string | null>(null);
-  const { vits, isAnimating } = useVits();
+  const { vits, refreshVits } = useVits();
   const { snackStreak } = useSnackStreak();
   const { progress, loading } = useActivityProgress();
   const scrollRef = useRef<ScrollView>(null);
@@ -120,11 +120,6 @@ export default function MapScreen() {
     });
   };
 
-  if (loading) {
-    return null;
-  }
-
-
   return (
 
     <TouchableWithoutFeedback onPress={() => setSelectedActivity(null)}>
@@ -165,6 +160,12 @@ export default function MapScreen() {
           />
         )}
 
+        {loading ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color="#4771b7" />
+            <Text style={styles.loadingText}>Cargando actividades...</Text>
+          </View>
+        ) : (
   
         <ScrollView
           ref={scrollRef}
@@ -172,10 +173,6 @@ export default function MapScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.scrollContent, {minHeight: mapHeight}]}
         >
-
-          {isAnimating && (
-            <VitsReward amount={50} onComplete={() => {}} />
-          )}
   
           <View style={styles.mapContainer}>
             <Svg style={StyleSheet.absoluteFill} height={mapHeight}>
@@ -228,7 +225,7 @@ export default function MapScreen() {
                 );
               })}
             </View>
-        </ScrollView>
+        </ScrollView>)}
       </View>
     </TouchableWithoutFeedback>
   );
@@ -322,5 +319,15 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 12,
   },
-  
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+  },
+  loadingText: {
+    fontSize: 18,
+    color: '#666',
+    fontFamily: 'Poppins-SemiBold',
+  },
 });

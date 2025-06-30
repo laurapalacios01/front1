@@ -2,13 +2,13 @@ import { View, Text, StyleSheet, ScrollView, Pressable, Image } from 'react-nati
 import { LinearGradient } from 'expo-linear-gradient';
 import { CircleDollarSign, Gift, ShoppingBag, Video, Users, Gamepad2, Heart } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useVits } from '@/hooks/useVits';
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { storeService, Product } from '../../../src/services/storeService'; 
 import { RedeemConfirmModal } from '@/components/store/RedeemModal';
 import { API_URL } from '../../../config';
 import MyRewardsScreen from '../store';
+import { useVits } from '@/src/context/VitsContext';
 
 const isValidImage = (filename: string | null | undefined) => {
   if (!filename) return false;
@@ -17,7 +17,7 @@ const isValidImage = (filename: string | null | undefined) => {
 };
 
 export default function StoreScreen() {
-  const { vits, fetchTokenAndVits } = useVits();
+  const { vits, refreshVits } = useVits();
   const [rewards, setRewards] = useState<Product[]>([]);
   const [loadingRewards, setLoadingRewards] = useState(true);
   const [token, setToken] = useState<string>(''); 
@@ -79,7 +79,7 @@ export default function StoreScreen() {
           icon: selectedReward.icon || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
         }),
       });
-      await fetchTokenAndVits();
+      await refreshVits();
   
       if (!res.ok) {
         throw new Error(`Error actualizando vits: ${res.status}`);
@@ -202,7 +202,6 @@ const styles = StyleSheet.create({
   },
   header: {
     padding: 24,
-    paddingTop: 80,
     alignItems: 'center',
   },
   vitsContainer: {
