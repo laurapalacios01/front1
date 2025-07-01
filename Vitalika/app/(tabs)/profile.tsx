@@ -7,8 +7,12 @@ import { Modal } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage'; 
 import { LinearGradient } from 'expo-linear-gradient';
 import { Alert } from 'react-native';
+import { API_URL } from '../../config';
+import { Picker } from '@react-native-picker/picker';
+
 
 export default function EditProfile() {
+
     const router = useRouter();
     const [showPasswordModal, setShowPasswordModal] = useState(false);
     const [name, setName] = useState('');
@@ -26,6 +30,7 @@ export default function EditProfile() {
     const [physicalActivity, setPhysicalActivity] = useState('');
     const [activityFreq, setActivityFreq] = useState('');
     const [token, setToken] = useState<string>(''); 
+    const [gender, setGender] = useState<'Femenino' | 'Masculino' | 'Otro' | ''>(''); 
 
     const [showDeleteModal, setShowDeleteModal] = useState(false);
 
@@ -34,7 +39,7 @@ export default function EditProfile() {
         const getToken = async () => {
             const savedToken = await AsyncStorage.getItem('token'); 
             setToken(savedToken || '');  
-            console.log('Token:', savedToken);
+            //console.log('Token:', savedToken);
         };
 
         getToken();
@@ -45,18 +50,19 @@ export default function EditProfile() {
             if (!token) return; // Si no hay token, no hacemos la solicitud
 
             try {
-                const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
+                const response = await fetch(`${API_URL}/users/me`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                     },
                 });
 
                 const data = await response.json();
-                console.log('Usuario:', data);
+                //console.log('Usuario:', data);
 
                 if (response.ok) {
                     setName(data.name || '');
                     setEmail(data.email || '');
+                    setGender(data.gender || '');
                     setCity(data.city || '');
                     setCountry(data.country || '');
                     setComuna(data.comuna || '');
@@ -79,8 +85,22 @@ export default function EditProfile() {
     }, [token]); // Dependemos del token para hacer la solicitud
 
     const handleSaveProfile = async () => {
+            if (!email.includes('@')) {
+            Alert.alert('Email inválido', 'El correo debe contener "@"');
+            return;
+            }
+             // 1️⃣ Nombre no vacío
+            if (!name.trim()) {
+                Alert.alert('Campo obligatorio', 'Por favor ingresa tu nombre completo');
+                return;
+            }
+            // 2️⃣ País no vacío
+            if (!country.trim()) {
+                Alert.alert('Campo obligatorio', 'Por favor ingresa tu país');
+                return;
+            }
         try {
-            const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
+            const response = await fetch(`${API_URL}/users/me`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -89,6 +109,7 @@ export default function EditProfile() {
                 body: JSON.stringify({
                     name,
                     email,
+                    gender,
                     country,
                     city,
                     comuna,
@@ -119,6 +140,10 @@ export default function EditProfile() {
             alert('Por favor completa todos los campos');
             return;
         }
+        if (newPassword.length < 8 || newPassword.length > 40) {
+            alert('La nueva contraseña debe tener entre 8 y 40 caracteres');
+            return;
+        }
 
         if (newPassword !== confirmNewPassword) {
             alert('Las nuevas contraseñas no coinciden');
@@ -126,7 +151,7 @@ export default function EditProfile() {
         }
 
         try {
-            const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me/password', {
+            const response = await fetch(`${API_URL}/users/me/password`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
@@ -157,7 +182,7 @@ export default function EditProfile() {
 
     const handleDeleteAccount = async () => {
         try {
-        const response = await fetch('https://vitalika.duckdns.org/api/v1/users/me', {
+        const response = await fetch(`${API_URL}/users/me`, {
             method: 'DELETE',
             headers: {
             Authorization: `Bearer ${token}`,
@@ -208,6 +233,21 @@ export default function EditProfile() {
                     onChangeText={setName}
                 />
                 </View>
+                <View style={styles.inputContainer}>
+                    <Text style={styles.label}>Género</Text>
+                    <View style={styles.pickerContainer}>
+                    <Picker
+                        selectedValue={gender}
+                        onValueChange={setGender}
+                        style={styles.picker}
+                    >
+                        <Picker.Item label="Selecciona género" value="" />
+                        <Picker.Item label="Femenino" value="Femenino" />
+                        <Picker.Item label="Masculino" value="Masculino" />
+                        <Picker.Item label="Otro" value="Otro" />
+                    </Picker>
+                    </View>
+                </View>
                 
                 <Text style={styles.sectionTitle}>Cuenta</Text>
 
@@ -242,7 +282,7 @@ export default function EditProfile() {
             <View style={styles.section}>
 
                 <View style={styles.inputContainer}>
-                <Text style={styles.label}>Ciudad</Text>
+                <Text style={styles.label}>Región</Text>
                 <TextInput
                     style={styles.input}
                     placeholder="Ej: Santiago"
@@ -633,6 +673,15 @@ const styles = StyleSheet.create({
         marginTop: 0,
         marginBottom: 0,
     },
-
+      pickerContainer: {
+        backgroundColor: '#f5f5f5',
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: '#e0e0e0',
+        overflow: 'hidden',
+    },
+    picker: {
+        height: 50,
+    },
     
 });

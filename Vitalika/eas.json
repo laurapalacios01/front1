@@ -2,20 +2,30 @@
   "build": {
     "development": {
       "distribution": "internal",
+      "developmentClient": true,      
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "apk"            
+      },
+      "env": {
+        "BACKEND_URL": "https://vitalika.duckdns.org/api/v1"
       }
     },
     "preview": {
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "BACKEND_URL": "https://vitalika.duckdns.org/api/v1"
       }
     },
     "production": {
       "distribution": "store",
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "BACKEND_URL": "https://vitalika.duckdns.org/api/v1"
       }
     }
   }

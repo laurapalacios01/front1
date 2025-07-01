@@ -1,0 +1,6 @@
+*** Begin Patch
+*** Update File: node_modules/react-async-hook/package.json
+@@
+-  "module": "react-async-hook.esm.js",
++  "module": "dist/index.js",
+*** End Patch

@@ -7,6 +7,7 @@ import Animated, {
   withTiming
 } from 'react-native-reanimated';
 import { Play, Lock, Target, CheckCircle2, Medal } from 'lucide-react-native';
+import { Leaf, Flower, MessageCircle } from 'lucide-react-native';
 
 const CIRCLE_SIZE = 90;
 
@@ -15,6 +16,7 @@ interface ActivityButtonProps {
   isActive: boolean;
   colorSet: { main: string; border: string };
   onPress: () => void;
+  iconName?: string;
 }
 
 export function ActivityButton({ activity, isActive, colorSet, onPress }: ActivityButtonProps) {
@@ -30,7 +32,9 @@ export function ActivityButton({ activity, isActive, colorSet, onPress }: Activi
 
   const renderIcon = () => {
     if (activity.visibility === true && activity.completed === true) {
-      return <Medal size={40} color={activity.visibility === true ? '#ffffff': '#b7b7b7'} />;
+      const icons = [Leaf, MessageCircle, Flower];
+      const Icon = icons[activity.index % icons.length];
+      return <Icon size={40} color={activity.visibility === !true ? '#b7b7b7' : '#ffffff'} />;
     }
 
     if (activity.visibility === true && activity.completed === false) {
@@ -49,7 +53,10 @@ export function ActivityButton({ activity, isActive, colorSet, onPress }: Activi
     <>
       {isActive && (
         <View style={styles.activeIndicator}>
-          <View style={styles.activeRing} />
+          <View style={[
+            styles.activeRing,
+            { borderColor: colorSet.main }
+          ]} />
         </View>
       )}
       

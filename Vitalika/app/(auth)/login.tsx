@@ -5,8 +5,12 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
+import { API_URL } from '../../config';
+
+
 
 export default function Login() {
+
   const router = useRouter();
 
   const [email, setEmail] = useState('');
@@ -31,7 +35,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch('https://vitalika.duckdns.org/api/v1/login/access-token', {
+      const response = await fetch(`${API_URL}/login/access-token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -43,17 +47,19 @@ export default function Login() {
       });
 
       const data = await response.json();
-      console.log('Login response:', data);
+      //console.log('Login response:', data);
 
       if (response.ok && data.access_token) {
         await AsyncStorage.setItem('token', data.access_token);
         router.replace('/(tabs)');
       } else {
         alert('Correo o contraseña incorrectos');
+        setLoading(false);
       }
     } catch (error) {
       console.error('Login error:', error);
       alert('Error al conectar con el servidor');
+      setLoading(false);
     }
   };
 

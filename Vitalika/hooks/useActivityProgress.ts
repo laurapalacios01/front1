@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { calculatePositions } from '@/data/stages'; 
+import { API_URL } from '../config';
 
 export interface SnackProgress {
   id: string;
@@ -10,8 +11,8 @@ export interface SnackProgress {
   last_one: boolean;
   visibility: boolean;
   user_mood: string | null;
-  user_energy: string | null;
   evaluation: string | null;
+  ask_mood: boolean | null;
 }
 
 export interface SnackDetail {
@@ -27,6 +28,7 @@ export interface SnackDetail {
   position: { x: number; y: number };
   last_one: boolean;
   icon: string;
+  ask_mood: boolean | null;
 }
 
 export interface ActivityProgress {
@@ -52,7 +54,7 @@ export function useActivityProgress() {
       const token = await AsyncStorage.getItem('token');
       //console.log('Tengo token:', token);
 
-      let res = await fetch('https://vitalika.duckdns.org/api/v1/snack-progress/', {
+      let res = await fetch(`${API_URL}/snack-progress/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -66,14 +68,14 @@ export function useActivityProgress() {
       
   
       const progressData: SnackProgress[] = await res.json();
-      console.log('Progress data:', progressData);
+      //console.log('Progress data:', progressData);
 
 
       if (progressData.length === 1 && progressData[0].last_one) {
         //console.log("entre a crear mas snacks.");
         const userId = progressData[0].id;
         //console.log("ID del usuario:", userId);
-        const resRecom = await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/recommendation/${userId}`, {
+        const resRecom = await fetch(`${API_URL}/snack-progress/recommendation/${userId}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -88,7 +90,7 @@ export function useActivityProgress() {
       }      
 
       // Asignar posiciones según roadmap_position
-      const positions = calculatePositions();
+      const positions = calculatePositions(progressData.length);
       const ordered = progressData
         .sort((a, b) => a.roadmap_position - b.roadmap_position)
         .map((p, index) => ({ ...p, position: positions[index] }));
@@ -102,7 +104,7 @@ export function useActivityProgress() {
           //console.log('Visibilidad ID:', p.visibility);
           //console.log('Completado ID:', p.completed);
 
-          const resSnack = await fetch(`https://vitalika.duckdns.org/api/v1/snacks/${p.snack_id}`, {
+          const resSnack = await fetch(`${API_URL}/snacks/${p.snack_id}`, {
             headers: { Authorization: `Bearer ${token}` },
           });
           //console.log('Response status de hcaer el fetch del snack:', resSnack.status);
@@ -122,6 +124,7 @@ export function useActivityProgress() {
             position: p.position,
             last_one: p.last_one,
             icon: snack.icon, 
+            ask_mood: p.ask_mood,
           };
         })
       );
@@ -143,7 +146,7 @@ export function useActivityProgress() {
     try {
       const token = await AsyncStorage.getItem('token');
 
-      await fetch(`https://vitalika.duckdns.org/api/v1/snack-progress/${progress_id}/complete`, {
+      await fetch(`${API_URL}/snack-progress/${progress_id}/complete`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -161,7 +164,7 @@ export function useActivityProgress() {
   const resetProgress = async () => {
     try {
       const token = await AsyncStorage.getItem('token');
-      await fetch('https://vitalika.duckdns.org/api/v1/snack-progress/delete-all', {
+      await fetch(`${API_URL}/snack-progress/delete-all`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,

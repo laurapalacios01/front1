@@ -4,14 +4,14 @@ import { Dimensions } from 'react-native';
 const { width } = Dimensions.get('window');
 const CIRCLE_SIZE = 90;
 
-export const calculatePositions = () => {
+export const calculatePositions = (count = 30) => {
   const centerX = width / 2 - CIRCLE_SIZE / 2;
   const verticalGap = 140;
   const zigzagOffset = 40;
 
-  return Array.from({ length: 30 }, (_, index) => ({
+  return Array.from({ length: count }, (_, index) => ({
     x: centerX + (index % 2 === 0 ? -zigzagOffset : zigzagOffset),
-    y: verticalGap * (index) + 50, // de arriba para abajo (sino seria 6 - index)
+    y: verticalGap * (index) + 50, 
   }));
 };
 

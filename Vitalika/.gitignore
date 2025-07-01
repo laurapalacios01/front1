@@ -1,4 +1,6 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+# forzar inclusión de google-services.json
+!google-services.json
 
 # dependencies
 node_modules/
@@ -36,3 +38,7 @@ yarn-error.*
 *.tsbuildinfo
 
 app-example
+# usar solo Yarn
+package-lock.json
+
+.env

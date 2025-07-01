@@ -1,5 +1,7 @@
-import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { CircleDollarSign, Flame, CircleHelp as HelpCircle } from 'lucide-react-native';
+import { View, Text, StyleSheet, Pressable, Linking } from 'react-native';
+import { CircleDollarSign, Flame } from 'lucide-react-native';
+import { FontAwesome } from '@expo/vector-icons';
+import { useVits } from '@/src/context/VitsContext';
 
 interface StatsBarProps {
   vits: number;
@@ -7,10 +9,23 @@ interface StatsBarProps {
   onLogoutPress?: () => void;
 }
 
-export function StatsBar({ vits, streak, onLogoutPress }: StatsBarProps) {
+export function StatsBar({ streak, onLogoutPress }: StatsBarProps) {
+  const { vits } = useVits();
+  const handleShare = () => {
+    const baseMessage =
+      streak > 1
+        ? `¡Hola! Estoy usando Vitalika y llevo ${streak} días seguidos haciendo actividades de bienestar 💪🧘. ¡Te invito a probarla!`
+        : `¡Hola! Te invito a probar Vitalika, una app para personas de 50+ que quieren vivir mejor 🌱.`;
+    const message = encodeURIComponent(`${baseMessage} Descárgala acá: "Link funcional en etapa posterior a MVP"`);
+    const url = `whatsapp://send?text=${message}`;
+
+    Linking.openURL(url).catch(() => {
+      alert('Asegúrate de tener WhatsApp instalado para compartir');
+    });
+  };
+
   return (
     <View style={styles.topBar}>
-
       <View style={styles.statsContainer}>
         <View style={styles.vitsCounter}>
           <CircleDollarSign size={24} color="#d46294" />
@@ -22,17 +37,19 @@ export function StatsBar({ vits, streak, onLogoutPress }: StatsBarProps) {
           <Text style={styles.streakText}>{streak}</Text>
         </View>
 
-        {onLogoutPress && (
-        <Pressable style={styles.logoutButton} onPress={onLogoutPress}>
-          <Text style={styles.logoutText}>Cerrar sesión</Text>
+        <Pressable style={styles.shareButton} onPress={handleShare}>
+          <FontAwesome name="whatsapp" size={24} color="#25D366" />
         </Pressable>
+
+        {onLogoutPress && (
+          <Pressable style={styles.logoutButton} onPress={onLogoutPress}>
+            <Text style={styles.logoutText}>Cerrar sesión</Text>
+          </Pressable>
         )}
       </View>
     </View>
   );
 }
-
-
 
 const styles = StyleSheet.create({
   topBar: {
@@ -82,12 +99,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 8,
   },
-  helpButton: {
+  shareButton: {
     backgroundColor: '#ffffff',
     padding: 8,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: '#4771b7',
+    borderColor: '#25D366',
     elevation: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
@@ -117,10 +134,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 8,
   },
-  
   logoutText: {
     color: '#ffffff',
     fontFamily: 'Poppins-SemiBold',
     fontSize: 14,
-  },  
+  },
 });

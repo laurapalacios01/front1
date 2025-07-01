@@ -1,15 +1,16 @@
 // src/services/api.ts
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from '../../config';
 
 const api = axios.create({
-  baseURL: 'https://vitalika.duckdns.org/api/v1',
+  baseURL: `${API_URL}`,
 });
 
 api.interceptors.request.use(
   async (config) => {
     const token = await AsyncStorage.getItem('token');
-    console.log('Token obtenido:', token);
+    //console.log('Token obtenido:', token);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }

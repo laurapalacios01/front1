@@ -22,20 +22,15 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
             : 'Actividad completada'
           }
         </Text>
-        <Text style={styles.tooltipDescription}>
-          {activity.visibility === false 
-            ? 'Completa las actividades anteriores para desbloquear esta actividad.'
-            : activity.description
-          }
-        </Text>
         
         {activity.visibility === true && (
           <View style={styles.tooltipMetadata}>
             <View style={styles.metadataItem}>
               <Clock size={16} color="#666666" />
               <Text style={styles.metadataText}>
-                {activity.duration} min
+                {activity.duration === 0 ? 'Sin tiempo' : `${activity.duration} min`}
               </Text>
+
             </View>
             <View style={styles.metadataItem}>
               <Dumbbell size={16} color={getDifficultyColor(activity.difficulty)} />
@@ -63,7 +58,6 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
           ]}
           
           onPress={() => {
-            console.log('activity visibilitu al on press:', activity.visibility);
             if (activity.visibility === true) {
               router.push({
                 pathname: '/activity',
@@ -76,6 +70,7 @@ export function ActivityTooltip({ activity, getDifficultyColor }: ActivityToolti
                   duration: activity.duration,
                   icon: activity.icon,
                   last_one: activity.last_one,
+                  ask_mood: activity.ask_mood,
                 },
               });
               

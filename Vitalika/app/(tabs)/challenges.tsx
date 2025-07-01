@@ -3,10 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useState, useEffect } from 'react';
 import { Flame, CircleDollarSign, Droplets, Coffee } from 'lucide-react-native';
-import { useVits } from '@/hooks/useVits';
 import { useSnackStreak } from '@/hooks/useSnackStreaks';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { streakService, StreakProgress } from '../../src/services/streakService';
+import { useVits } from '@/src/context/VitsContext';
 
 export default function ChallengesScreen() {
   const [challenges, setChallenges] = useState([
@@ -21,36 +21,49 @@ export default function ChallengesScreen() {
       icon: Droplets,
       color: '#4771b7',
     },
-    {
-      id: 2,
-      title: 'Breakfast Streak',
-      description: 'Desayuna saludable durante 3 días',
-      duration: 3,
-      reward: 300,
-      progress: 1,
-      type: 'streak',
-      icon: Coffee,
-      color: '#d46294',
-    },
   ]);
   
-  
-  const { vits, fetchTokenAndVits } = useVits();
+  const { vits, refreshVits } = useVits();
 
   const [streak, setStreak] = useState<StreakProgress[]>([]);
+  const [loadingStreak, setLoadingStreak] = useState(false);
+
   const [token, setToken] = useState<string>(''); 
   const { snackStreak } = useSnackStreak() || 0;
 
+  const [alreadyCompletedToday, setAlreadyCompletedToday] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+
   const fetchStreak = async () => {
     try {
+      setLoadingStreak(true); 
+
       const progress = await streakService.ensureProgress();
       setStreak([progress]);
-      console.log('Respuesta del streak:', progress);
+
+      setLoadingStreak(false);
+
+      const currentStreak = progress.current_streak;
+      let alreadyCompleted = false;
+      
+      if (currentStreak > 0) {
+        const lastDate = new Date(progress.last_streak_date);
+        const today = new Date();
+      
+        const sameDay =
+          lastDate.getFullYear() === today.getFullYear() &&
+          lastDate.getMonth() === today.getMonth() &&
+          lastDate.getDate() === today.getDate();
+      
+        alreadyCompleted = sameDay;
+      }
+      
+      setAlreadyCompletedToday(alreadyCompleted);
 
       //buscar el streak vigente
       const detail = await streakService.getStreakById(progress.streak_id);
 
-      console.log('Detalle del streak:', detail);
 
       setChallenges([
         {
@@ -75,13 +88,21 @@ export default function ChallengesScreen() {
   }, []);
   
   const handleCompleteStreak = async () => {
+    if (submitting) return;
+    setSubmitting(true);
     try {
       const updated = await streakService.markStreakAsCompleted();
-      console.log('Actualización del progreso de streak:', updated);
-  
-      // Si quieres refrescar los datos:
+      
+      const lastDate = updated.last_streak_date;
+      const today = new Date().toISOString().split('T')[0];
+      const updatedDay = new Date(lastDate).toISOString().split('T')[0];
+      setAlreadyCompletedToday(true);
+
+      const progress = await streakService.ensureProgress();
+      setStreak([progress]);
+
       await fetchStreak();
-      await fetchTokenAndVits();
+      await refreshVits();
   
     } catch (error) {
       console.error('Error al marcar el streak como completado:', error);
@@ -196,14 +217,29 @@ export default function ChallengesScreen() {
             <Pressable
               style={[
                 styles.actionButton,
-                { backgroundColor: challenge.color },
+                alreadyCompletedToday
+                ? styles.disabledButton
+                : { backgroundColor: challenge.color },
+                (alreadyCompletedToday || submitting || loadingStreak) && { opacity: 0.5 },
               ]}
+              disabled={alreadyCompletedToday || submitting}
               onPress={() => {
                 handleCompleteStreak();
-                console.log(`Ver detalles del reto: ${challenge.title}`);
               }}
             >
-              <Text style={styles.actionButtonText}>Completé el reto!</Text>
+              <Text
+                style={[
+                  styles.actionButtonText,
+                  alreadyCompletedToday && styles.textDisabled,
+                ]}
+              >
+                {loadingStreak
+                  ? 'Cargando...'
+                  : alreadyCompletedToday
+                  ? '¡Ya completado hoy!'
+                  : 'Completé el reto!'}
+              </Text>
+
             </Pressable>
           </Animated.View>
         ))}
@@ -399,5 +435,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'Poppins-SemiBold',
     color: '#ffffff',
+  },
+  disabledButton: {
+    backgroundColor: '#e0e0e0',
+  },
+  textDisabled: {
+    color: '#999999',
   },
 });

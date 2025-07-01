@@ -1,5 +1,5 @@
-import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, Platform } from 'react-native';
-import { useState } from 'react';
+import { View, Text, TextInput, StyleSheet, Pressable, ScrollView, Platform, Alert } from 'react-native';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'expo-router';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
@@ -7,11 +7,39 @@ import { ArrowLeft, Eye, EyeOff } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { API_URL } from '../../config';
+import { CHILE_REGIONES } from '../../data/chile';
+import type { Country, CountryCode } from 'react-native-country-picker-modal';
+
 
 export default function Register() {
+  // Usa require dinámico: esto solo se ejecuta si NO estamos en web
+  const CountryPicker: React.ComponentType<{
+    withFilter?: boolean;
+    withFlag?: boolean;
+    withAlphaFilter?: boolean;
+    filterProps?: { placeholder?: string; autoFocus?: boolean };
+    withCountryNameButton?: boolean
+    countryCode: CountryCode;
+    onSelect: (c: Country) => void;
+  }> = Platform.OS !== 'web'
+    ? require('react-native-country-picker-modal').default
+    : // fallback web: componente vacío
+      () => null;
 
+
+// Reemplazamos city por region:
+  const [country, setCountry] = useState<Country | null>(
+    Platform.OS !== 'web'
+      ? ({ cca2: 'CL', name: 'Chile' } as any)
+      : null
+  );
+  // Nombre puro, string, siempre “Chile” al inicio
+  const [countryName, setCountryName] = useState<string>('Chile');
+  const [region, setRegion]   = useState('');
   const router = useRouter();
-
+  const [gender, setGender] = useState<'Femenino' | 'Masculino' | 'Otro' | ''>('');
+  const PASSWORD_MIN_LENGTH = 8;
   const [dob, setDob] = useState(new Date());
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [livingWith, setLivingWith] = useState('');
@@ -23,13 +51,20 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [country, setCountry] = useState('');
-  const [city, setCity] = useState('');
+  //const [city, setCity] = useState('');
   const [comuna, setComuna] = useState('');
   const [phone, setPhone] = useState('');
   const [medications, setMedications] = useState('');
   const [physicalPain, setPhysicalPain] = useState('');
   const [physicalActivity, setPhysicalActivity] = useState('');
+  const strengthPercent = useMemo(
+  () =>
+    Math.min(password.length, PASSWORD_MIN_LENGTH) /
+    PASSWORD_MIN_LENGTH *
+    100,
+  [password]
+);
+
 
   const enfermedadesDisponibles = [
     'Hipertensión arterial',
@@ -91,8 +126,13 @@ export default function Register() {
       return;
     }
 
+    if (!gender) {
+      alert('Por favor selecciona tu género.');
+      return;
+    }
+
     try {
-      const registerResponse = await fetch('https://vitalika.duckdns.org/api/v1/users/signup', {
+      const registerResponse = await fetch(`${API_URL}/users/signup`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -100,11 +140,12 @@ export default function Register() {
         body: JSON.stringify({
           name,
           birthdate: dob.toISOString().split('T')[0],
+          gender,   
           email,
           phone,
-          country,
-          city,
-          comuna,
+          country: countryName,   
+          city: country?.cca2 === 'CL' ? region : '',
+          comuna: country?.cca2 === 'CL' ? comuna : '',
           lives_with: livingWith,
           app_usage_freq: activityFreq,
           password,
@@ -117,23 +158,27 @@ export default function Register() {
       });
 
       const registerData = await registerResponse.json();
-      console.log('Registro response:', registerData);
+      //console.log('Registro response:', registerData);
 
       if (!registerResponse.ok) {
-        if (registerResponse.status === 400) {
-          alert('Este correo ya está registrado.');
-        } else if (registerResponse.status === 401) {
-          alert('Hay datos inválidos. Revisa tu información.');
-        } else {
-          alert('Error inesperado al registrar: ' + (registerData.detail || ''));
-        }
+        // extraemos el detail (puede ser string o un objeto)
+        const detail = registerData.detail ?? JSON.stringify(registerData);
+
+        // mostramos un diálogo nativo al usuario
+        Alert.alert(
+          'Error al registrarte',
+          typeof detail === 'string'
+            ? detail
+            : JSON.stringify(detail, null, 2),
+          [{ text: 'OK' }]
+        );
         return;
       }
       
 
       // reg exitoso -> incicio sesión para obtener token
 
-      const loginResponse = await fetch('https://vitalika.duckdns.org/api/v1/login/access-token', {
+      const loginResponse = await fetch(`${API_URL}/login/access-token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -145,16 +190,16 @@ export default function Register() {
       });
 
       const loginData = await loginResponse.json();
-      console.log('Login response:', loginData);
+      //console.log('Login response:', loginData);
 
       if (loginResponse.ok && loginData.access_token) {
         await AsyncStorage.setItem('token', loginData.access_token);
-        console.log('No hay progreso, creando nuevo snack...');
+        //console.log('No hay progreso, creando nuevo snack...');
         
-        console.log('Token:', loginData.access_token);
+        //console.log('Token:', loginData.access_token);
       
         // crear progreso inicial
-        const createRes = await fetch('https://vitalika.duckdns.org/api/v1/snack-progress/newsnack', {
+        const createRes = await fetch(`${API_URL}/snack-progress/newsnack`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -172,11 +217,12 @@ export default function Register() {
         alert('Error al iniciar sesión automáticamente. Intenta hacerlo manualmente.');
       }
 
-    } catch (error) {
-      console.error('Error:', error);
-      alert('No se pudo conectar al servidor.');
+    } catch (err: any) {
+      console.error('Network error:', err);
+      Alert.alert('Error de conexión', err.message ?? 'No se pudo conectar al servidor.');
     }
   };
+
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -230,6 +276,23 @@ export default function Register() {
             )}
           </View>
 
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Género</Text>
+            <View style={styles.pickerContainer}>
+              <Picker
+                selectedValue={gender}
+                onValueChange={setGender}
+                style={styles.picker}
+              >
+                <Picker.Item label="Selecciona género" value="" />
+                <Picker.Item label="Femenino" value="Femenino" />
+                <Picker.Item label="Masculino" value="Masculino" />
+                <Picker.Item label="Otro" value="Otro" />
+              </Picker>
+            </View>
+          </View>
+
+
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Cuenta</Text>
             <View style={styles.inputContainer}>
@@ -247,6 +310,18 @@ export default function Register() {
 
             <View style={styles.inputContainer}>
               <Text style={styles.label}>Contraseña</Text>
+              <View style={styles.passwordStrengthContainer}>
+              <View
+                style={[
+                  styles.passwordStrengthBar,
+                  {
+                    width: `${strengthPercent}%`,
+                    backgroundColor:
+                      strengthPercent >= 100 ? '#66ca95' : '#d46294',
+                  },
+                ]}
+              />
+            </View>
               <View style={styles.passwordContainer}>
                 <TextInput
                   style={styles.passwordInput}
@@ -266,7 +341,12 @@ export default function Register() {
                     <Eye size={20} color="#666" />
                   )}
                 </Pressable>
-              </View>
+                </View>
+                {password.length < PASSWORD_MIN_LENGTH && (
+                  <Text style={styles.passwordHint}>
+                    {password.length}/{PASSWORD_MIN_LENGTH} caracteres
+                  </Text>
+                )}
             </View>
 
             <View style={styles.inputContainer}>
@@ -290,39 +370,96 @@ export default function Register() {
                     <Eye size={20} color="#666" />
                   )}
                 </Pressable>
+                </View>
+                {confirmPassword.length > 0 && password !== confirmPassword && (
+                  <Text style={styles.errorText}>Las contraseñas no coinciden</Text>
+                )}
               </View>
             </View>
-          </View>
 
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Información de Contacto</Text>
             <View style={styles.inputContainer}>
-              <Text style={styles.label}>País</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ej: Chile"
-                placeholderTextColor="#999"
-                value={country}
-                onChangeText={setCountry}
-              />
-            
-              <Text style={styles.label}>Ciudad</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ej: Santiago"
-                placeholderTextColor="#999"
-                value={city}
-                onChangeText={setCity}
-              />
-              
-              <Text style={styles.label}>Comuna</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ej: Las Condes"
-                placeholderTextColor="#999"
-                value={comuna}
-                onChangeText={setComuna}
-              />
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>País</Text>
+                {Platform.OS !== 'web' ? (
+                  <CountryPicker
+                    withFilter
+                    withAlphaFilter                  
+                      filterProps={{                     
+                        placeholder: 'Buscar país…',
+                        autoFocus: true,
+                    }}
+                    withFlag
+                    withCountryNameButton     
+                    countryCode={country?.cca2 ?? 'CL'}
+                    onSelect={(c) => {
+                      setCountry(c);
+                      setCountryName(
+                        typeof c.name === 'string'
+                          ? c.name
+                          : (c.name.common as string) 
+                      );
+                      setRegion('');
+                      setComuna('');
+                    }}
+                  />
+                ) : (
+                  // **Fallback Web**: usuario puede teclear el país
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Ej: Chile"
+                    value={countryName}
+                    onChangeText={(text) => {
+                      // creamos un Country muy básico sólo con nombre
+                      setCountryName(text);
+                      setCountry({ name: text, cca2: undefined } as any);
+                    }}
+                  />
+                )}
+              </View>
+
+              {/* Sólo si el país es Chile (cca2 === 'CL') mostramos Región + Comuna */}
+              {country?.cca2 === 'CL' && (
+                <>
+                  <View style={styles.inputContainer}>
+                    <Text style={styles.label}>Región</Text>
+                    <View style={styles.pickerContainer}>
+                      <Picker
+                        selectedValue={region}
+                        onValueChange={setRegion}
+                        style={styles.picker}
+                      >
+                        <Picker.Item label="Selecciona región" value="" />
+                        {CHILE_REGIONES.map((r) => (
+                          <Picker.Item key={r.region} label={r.region} value={r.region} />
+                        ))}
+                      </Picker>
+                    </View>
+                  </View>
+
+                  {region !== '' && (
+                    <View style={styles.inputContainer}>
+                      <Text style={styles.label}>Comuna</Text>
+                      <View style={styles.pickerContainer}>
+                        <Picker
+                          selectedValue={comuna}
+                          onValueChange={setComuna}
+                          style={styles.picker}
+                        >
+                          <Picker.Item label="Selecciona comuna" value="" />
+                          {CHILE_REGIONES
+                            .find((r) => r.region === region)!
+                            .comunas.map((c) => (
+                              <Picker.Item key={c} label={c} value={c} />
+                            ))}
+                        </Picker>
+                      </View>
+                    </View>
+                  )}
+                </>
+              )}
+
             </View>
 
             <View style={styles.inputContainer}>
@@ -618,4 +755,24 @@ const styles = StyleSheet.create({
     color: '#333',
     fontFamily: 'Poppins-Regular',
   },  
+  passwordStrengthContainer: {
+  height: 4,
+  backgroundColor: '#e0e0e0',
+  borderRadius: 2,
+  overflow: 'hidden',
+  marginBottom: 8,
+},
+passwordStrengthBar: {
+  height: '100%',
+},
+passwordHint: {
+  fontSize: 12,
+  color: '#666',
+  marginBottom: 12,
+},
+errorText: {
+  fontSize: 12,
+  color: '#d46294',
+  marginTop: 4,
+},
 });
