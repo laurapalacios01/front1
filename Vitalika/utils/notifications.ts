@@ -40,7 +40,6 @@ export async function requestPermissions(): Promise<boolean> {
  * ===================================================================
  * Programa recordatorios usando triggers semanales (WeeklyTriggerInput).
  * - Todos los días a las 11:30 AM y 6:00 PM.
- * - Notificaciones de prueba el sábado a 10:30 PM, 11:00 PM y 11:45 PM.
  * ===================================================================
  */
 export async function scheduleDailyReminders(): Promise<void> {

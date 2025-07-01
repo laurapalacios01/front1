@@ -1,19 +1,21 @@
-import { View, Text, StyleSheet, ScrollView, Image, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image, RefreshControl, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Gift, Calendar, Clock, Trophy, Star } from 'lucide-react-native';
+import { Gift, Calendar, Clock, Trophy, Star, Music } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { API_URL } from '../../../config';
 import { storeService } from '@/src/services/storeService';
-import { useFocusEffect} from '@react-navigation/native';
-import { useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage'; // Import AsyncStorage
+import { Video, Audio } from 'expo-av'; // Import Video and Audio from expo-av
 
-const isValidImage = (filename: string | null | undefined) => {
-  if (!filename) return false;
-  const validExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
-  return validExtensions.some(ext => filename.toLowerCase().endsWith(ext));
+const getFileTypeCategoryFromFilename = (filename: string): 'image' | 'video' | 'audio' => {
+  const lower = filename.toLowerCase();
+  if (/(\.jpg|\.jpeg|\.png|\.gif|\.webp|\.bmp|\.tiff)$/.test(lower)) return 'image';
+  if (/(\.mp4|\.mov|\.avi|\.wmv)$/.test(lower)) return 'video';
+  if (/(\.mp3|\.wav|\.ogg)$/.test(lower)) return 'audio';
+  return 'image';
 };
-
 
 interface UserReward {
   id: string;
@@ -24,7 +26,24 @@ interface UserReward {
   icon: string;
   redeemed_at: string;
   status: 'active' | 'used' | 'expired';
+  signedUrl?: string; // Add signedUrl
+  fileType?: 'image' | 'video' | 'audio' | null; // Add fileType
 }
+
+const fetchSignedUrl = async (filename: string, rewardId: string, token: string, setUserRewards: Function) => {
+  try {
+    const res = await fetch(`${API_URL}/utils/generate-s3-download-url?folder=rewards-assets&filename=${encodeURIComponent(filename)}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error('Error URL firmada');
+    const { url } = await res.json();
+    setUserRewards((prev: UserReward[]) =>
+      prev.map(r => r.id === rewardId ? { ...r, signedUrl: url, fileType: getFileTypeCategoryFromFilename(filename) } : r)
+    );
+  } catch (err) {
+    console.error('Error generando URL:', err);
+  }
+};
 
 export default function MyRewardsScreen() {
   const [userRewards, setUserRewards] = useState<UserReward[]>([]);
@@ -32,12 +51,35 @@ export default function MyRewardsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [token, setToken] = useState<string>('');
 
+  useEffect(() => {
+    const loadToken = async () => {
+      const tokenStored = await AsyncStorage.getItem('token');
+      if (tokenStored) {
+        setToken(tokenStored);
+      }
+    };
+    loadToken();
+  }, []);
 
-  const loadUserRewards = async () => {
+  const loadUserRewards = useCallback(async () => {
+    if (!token) return;
+
     try {
       setLoading(true);
       const data = await storeService.getUserRewards();
-      setUserRewards(data);
+      const formatted = data.map((reward: UserReward) => ({
+        ...reward,
+        signedUrl: undefined, // Initialize signedUrl as undefined
+        fileType: reward.icon ? getFileTypeCategoryFromFilename(reward.icon) : null,
+      }));
+      setUserRewards(formatted);
+
+      // Fetch signed URLs for each reward icon
+      formatted.forEach(reward => {
+        if (reward.icon) {
+          fetchSignedUrl(reward.icon, reward.id, token, setUserRewards);
+        }
+      });
 
     } catch (error) {
       console.error('Error al cargar recompensas del usuario:', error);
@@ -45,18 +87,18 @@ export default function MyRewardsScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     if (token) {
       loadUserRewards();
     }
-  }, [token]);
+  }, [token, loadUserRewards]);
 
   useFocusEffect(
     useCallback(() => {
       loadUserRewards();
-    }, [])
+    }, [loadUserRewards])
   );
 
   const onRefresh = () => {
@@ -126,6 +168,7 @@ export default function MyRewardsScreen() {
 
       {loading ? (
         <View style={styles.emptyContainer}>
+          <ActivityIndicator size="large" color="#4771b7" />
           <Text style={styles.emptyText}>Cargando recompensas...</Text>
         </View>
       ) : userRewards.length === 0 ? (
@@ -161,14 +204,27 @@ export default function MyRewardsScreen() {
                 entering={FadeInDown.delay(index * 100)}
                 style={styles.rewardCard}
               >
-                <Image
-                source={{
-                  uri: reward.icon && isValidImage(reward.icon)
-                    ? `${API_URL}/utils/get-image?filename=${reward.icon}&folder=Rewards-assets`
-                    : 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
-                }}
-                style={styles.rewardImage}
-              />
+                {reward.signedUrl ? (
+                  reward.fileType === 'image' ? (
+                    <Image source={{ uri: reward.signedUrl }} style={styles.rewardImage} />
+                  ) : reward.fileType === 'video' ? (
+                    <Video source={{ uri: reward.signedUrl }} style={styles.rewardImage} resizeMode="cover" useNativeControls shouldPlay={false} isLooping={false} />
+                  ) : reward.fileType === 'audio' ? (
+                    <View style={[styles.rewardImage, { justifyContent: 'center', alignItems: 'center' }]}>
+                      <Music size={36} color="#8B5CF6" />
+                      <Text style={{ color: '#555', marginTop: 8 }}>Reproducir audio</Text>
+                      <AudioPlayer url={reward.signedUrl} />
+                    </View>
+                  ) : (
+                    <View style={[styles.rewardImage, { justifyContent: 'center', alignItems: 'center' }]}>
+                      <Text>Tipo de archivo no soportado</Text>
+                    </View>
+                  )
+                ) : (
+                  <View style={[styles.rewardImage, { justifyContent: 'center', alignItems: 'center' }]}>
+                    <ActivityIndicator size="small" color="#8B5CF6" />
+                  </View>
+                )}
                 <View style={styles.rewardContent}>
                   <View style={styles.rewardHeader}>
                     <Text style={styles.rewardTitle}>{reward.name}</Text>
@@ -177,7 +233,7 @@ export default function MyRewardsScreen() {
                     </View>
                   </View>
                   <Text style={styles.rewardDescription}>{reward.description}</Text>
-                  
+
                   <View style={styles.rewardInfo}>
                     <View style={styles.infoItem}>
                       <Calendar size={16} color="#666666" />
@@ -201,6 +257,42 @@ export default function MyRewardsScreen() {
     </ScrollView>
   );
 }
+
+const AudioPlayer = ({ url }: { url: string }) => {
+  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    const loadSound = async () => {
+      try {
+        const { sound: newSound } = await Audio.Sound.createAsync({ uri: url }, { shouldPlay: false });
+        setSound(newSound);
+        newSound.setOnPlaybackStatusUpdate(status => {
+          if ('isPlaying' in status) setIsPlaying(status.isPlaying);
+        });
+      } catch (error) {
+        console.error('Error loading audio:', error);
+      }
+    };
+    loadSound();
+    return () => {
+      sound?.unloadAsync();
+    };
+  }, [url]);
+
+  const togglePlayPause = async () => {
+    if (sound) {
+      isPlaying ? await sound.pauseAsync() : await sound.playAsync();
+    }
+  };
+
+  return (
+    <Pressable onPress={togglePlayPause} style={{ marginTop: 10, backgroundColor: '#8B5CF6', padding: 10, borderRadius: 8 }}>
+      <Text style={{ color: '#fff', fontWeight: 'bold' }}>{isPlaying ? '❚❚ Pausar' : '▶ Reproducir'}</Text>
+    </Pressable>
+  );
+};
+
 
 const styles = StyleSheet.create({
   container: {
