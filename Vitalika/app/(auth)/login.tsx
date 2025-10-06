@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { API_URL } from '../../config';
+import DebugConfig from '../../components/DebugConfig';
 
 
 
@@ -76,6 +77,7 @@ export default function Login() {
       </Pressable>
 
       <Animated.View entering={FadeInDown.delay(200)} style={styles.content}>
+        <DebugConfig />
         <Text style={styles.title}>¡Bienvenido de nuevo!</Text>
         <Text style={styles.subtitle}>Inicia sesión para continuar</Text>
 
